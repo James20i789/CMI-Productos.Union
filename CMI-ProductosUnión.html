@@ -1,0 +1,3325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CMI · Productos Unión — Cuadro de Mando Integral y Gestión de Procesos</title>
+
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Chart.js 4.4.1 CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<!-- Google Fonts: Inter & Merriweather -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet" />
+
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        serif: ['Merriweather', 'Georgia', 'serif']
+      },
+      colors: {
+        unionBlue: {
+          50: '#eef2ff',
+          100: '#e0e7ff',
+          200: '#c7d2fe',
+          600: '#23348c',
+          700: '#1c2b78',
+          800: '#162266',
+          900: '#0f1747'
+        },
+        unionRed: {
+          50: '#fef2f2',
+          100: '#fee2e2',
+          200: '#fecaca',
+          500: '#ef4444',
+          600: '#D81E1E',
+          700: '#b91c1c',
+          800: '#991b1b'
+        },
+        unionWheat: {
+          50: '#fffbeb',
+          100: '#fef3c7',
+          200: '#fde68a',
+          500: '#f59e0b',
+          600: '#D97706',
+          700: '#b45309'
+        },
+        unionGreen: {
+          50: '#f0fdf4',
+          100: '#dcfce7',
+          200: '#bbf7d0',
+          600: '#16a34a',
+          700: '#15803D',
+          800: '#166534'
+        }
+      },
+      boxShadow: {
+        card: '0 1px 3px rgba(22, 34, 102, 0.05), 0 6px 20px -4px rgba(22, 34, 102, 0.08)',
+        elevated: '0 10px 30px -5px rgba(22, 34, 102, 0.14)'
+      }
+    }
+  }
+};
+</script>
+
+<style>
+  body {
+    -webkit-font-smoothing: antialiased;
+    background-color: #F8FAFC;
+    color: #0f172a;
+  }
+  .tab-btn[aria-selected="true"] {
+    background: #162266;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(22, 34, 102, 0.25);
+  }
+  .tab-btn[aria-selected="false"] {
+    color: #334155;
+  }
+  .tab-btn[aria-selected="false"]:hover {
+    background: #eef2ff;
+    color: #162266;
+  }
+  .progress-fill {
+    transition: width 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .ring-track {
+    stroke: #e2e8f0;
+  }
+  .ring-value {
+    transition: stroke-dashoffset 0.65s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.35s ease;
+  }
+  .fade-in {
+    animation: fadeIn 0.32s ease-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .toast {
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  /* Custom range sliders */
+  input[type="range"].union-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    outline: none;
+  }
+  input[type="range"].union-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #162266;
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+  }
+  input[type="range"].union-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.14);
+    background: #D81E1E;
+  }
+  input[type="range"].union-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #162266;
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+    cursor: pointer;
+  }
+  /* Strategic Map Node States */
+  .map-node {
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .map-node.is-selected {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 0 0 3px #162266, 0 10px 24px -4px rgba(22, 34, 102, 0.25);
+  }
+  .map-node.is-driver {
+    box-shadow: 0 0 0 2.5px #15803D, 0 6px 16px -3px rgba(21, 128, 61, 0.2);
+  }
+  .map-node.is-outcome {
+    box-shadow: 0 0 0 2.5px #D81E1E, 0 6px 16px -3px rgba(216, 30, 30, 0.2);
+  }
+  .map-node.is-dimmed {
+    opacity: 0.42;
+  }
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #f1f5f9;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+</style>
+</head>
+
+<body class="min-h-screen flex flex-col font-sans text-slate-800 bg-[#F8FAFC]">
+
+<!-- ================= ENCABEZADO INSTITUCIONAL PRODUCTOS UNIÓN ================= -->
+<header class="bg-white border-b-4 border-[#162266] shadow-sm sticky top-0 z-30">
+  <!-- Franja superior corporativa con reloj en vivo de Perú -->
+  <div class="bg-[#162266] text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span class="inline-flex items-center gap-1.5 font-semibold text-amber-300">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+          </svg>
+          <span id="peruDate">—</span>
+        </span>
+        <span class="hidden sm:inline text-white/30">|</span>
+        <span id="peruClock" class="font-mono font-bold tracking-wide text-white bg-white/10 px-2 py-0.5 rounded">
+          --:--:-- PET · UTC-5 · Lima, Perú
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <!-- Estado Operativo de Planta según hora peruana -->
+        <div id="shiftStatusPill" class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 ring-1 ring-white/20 font-medium">
+          <span id="shiftDot" class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="shiftLabel">Sincronizando turno operativo...</span>
+        </div>
+
+        <span class="text-indigo-200">
+          Última sincronización PET: <strong id="lastSyncPet" class="text-white font-semibold">Inicial</strong>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra principal con Logotipo Oficial SVG + Título + Modo Pulso ERP/CRM -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <!-- Identidad Visual Oficial Productos Unión -->
+      <div class="flex items-center gap-4">
+        <a href="https://www.union.pe/" target="_blank" rel="noopener noreferrer" title="Visitar sitio oficial de Productos Unión (union.pe)" class="shrink-0 group focus:outline-none">
+          <!-- SVG Vectorial Fiel del Logotipo Oficial Productos Unión® — Saludables por naturaleza -->
+          <svg class="h-16 sm:h-[72px] w-auto transition-transform duration-200 group-hover:scale-[1.02]" viewBox="0 0 340 165" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logotipo oficial Productos Unión — Saludables por naturaleza">
+            <defs>
+              <path id="ribbonTextPath" d="M 88,43 Q 168,20 250,27" />
+              <filter id="logoDrop" x="-5%" y="-5%" width="110%" height="115%">
+                <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#162266" flood-opacity="0.16" />
+              </filter>
+            </defs>
+
+            <g filter="url(#logoDrop)">
+              <!-- Cinta/banderín superior ondulado en Azul Marino Institucional (#162266) -->
+              <!-- Cola izquierda doblada de la cinta -->
+              <path d="M 55,34 L 74,26 L 74,47 L 55,53 L 63,43.5 Z" fill="#0f1747" />
+              <path d="M 70,28 Q 166,2 263,11 L 254,37 Q 165,28 70,53 Z" fill="#162266" stroke="#ffffff" stroke-width="1.5" />
+              <!-- Palabra serif blanca "Productos" siguiendo la onda -->
+              <text fill="#FFFFFF" font-family="Merriweather, Georgia, serif" font-weight="700" font-size="19.5" letter-spacing="0.4">
+                <textPath href="#ribbonTextPath" startOffset="4%">Productos</textPath>
+              </text>
+
+              <!-- Contorno exterior grueso en Azul Marino (#162266) estilo sticker unificado -->
+              <g stroke="#162266" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" fill="#162266">
+                <!-- U -->
+                <path d="M 32,56 H 54 V 96 C 54,106 60,111 68,111 C 76,111 82,106 82,96 V 56 H 104 V 97 C 104,119 89,131 68,131 C 47,131 32,119 32,97 Z" />
+                <!-- n1 -->
+                <path d="M 111,75 H 131 V 83 C 135,77 142,73 151,73 C 165,73 173,82 173,97 V 129 H 152 V 100 C 152,93 148,89 142,89 C 136,89 132,93 132,100 V 129 H 111 Z" />
+                <!-- i -->
+                <rect x="180" y="75" width="21" height="54" rx="4" />
+                <circle cx="190.5" cy="60" r="10.5" />
+                <!-- o -->
+                <path d="M 236,73 C 254,73 267,85 267,102 C 267,119 254,131 236,131 C 218,131 205,119 205,102 C 205,85 218,73 236,73 Z" />
+                <!-- tilde sobre ó -->
+                <path d="M 232,64 L 252,48 C 256,45 262,48 260,53 L 245,67 C 241,70 230,68 232,64 Z" />
+                <!-- n2 -->
+                <path d="M 273,75 H 293 V 83 C 297,77 304,73 313,73 C 327,73 335,82 335,97 V 129 H 314 V 100 C 314,93 310,89 304,89 C 298,89 294,93 294,100 V 129 H 273 Z" />
+              </g>
+
+              <!-- Borde interior blanco (#FFFFFF) -->
+              <g stroke="#FFFFFF" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round" fill="#FFFFFF">
+                <path d="M 32,56 H 54 V 96 C 54,106 60,111 68,111 C 76,111 82,106 82,96 V 56 H 104 V 97 C 104,119 89,131 68,131 C 47,131 32,119 32,97 Z" />
+                <path d="M 111,75 H 131 V 83 C 135,77 142,73 151,73 C 165,73 173,82 173,97 V 129 H 152 V 100 C 152,93 148,89 142,89 C 136,89 132,93 132,100 V 129 H 111 Z" />
+                <rect x="180" y="75" width="21" height="54" rx="4" />
+                <circle cx="190.5" cy="60" r="10.5" />
+                <path d="M 236,73 C 254,73 267,85 267,102 C 267,119 254,131 236,131 C 218,131 205,119 205,102 C 205,85 218,73 236,73 Z" />
+                <path d="M 232,64 L 252,48 C 256,45 262,48 260,53 L 245,67 C 241,70 230,68 232,64 Z" />
+                <path d="M 273,75 H 293 V 83 C 297,77 304,73 313,73 C 327,73 335,82 335,97 V 129 H 314 V 100 C 314,93 310,89 304,89 C 298,89 294,93 294,100 V 129 H 273 Z" />
+              </g>
+
+              <!-- Relleno principal en Rojo Unión (#D81E1E) -->
+              <g fill="#D81E1E">
+                <!-- U -->
+                <path d="M 32,56 H 54 V 96 C 54,106 60,111 68,111 C 76,111 82,106 82,96 V 56 H 104 V 97 C 104,119 89,131 68,131 C 47,131 32,119 32,97 Z" />
+                <!-- n1 -->
+                <path d="M 111,75 H 131 V 83 C 135,77 142,73 151,73 C 165,73 173,82 173,97 V 129 H 152 V 100 C 152,93 148,89 142,89 C 136,89 132,93 132,100 V 129 H 111 Z" />
+                <!-- i -->
+                <rect x="180" y="75" width="21" height="54" rx="4" />
+                <circle cx="190.5" cy="60" r="10.5" />
+                <!-- o -->
+                <path d="M 236,73 C 254,73 267,85 267,102 C 267,119 254,131 236,131 C 218,131 205,119 205,102 C 205,85 218,73 236,73 Z" />
+                <!-- tilde roja inclinada sobre ó -->
+                <path d="M 232,64 L 252,48 C 256,45 262,48 260,53 L 245,67 C 241,70 230,68 232,64 Z" />
+                <!-- n2 -->
+                <path d="M 273,75 H 293 V 83 C 297,77 304,73 313,73 C 327,73 335,82 335,97 V 129 H 314 V 100 C 314,93 310,89 304,89 C 298,89 294,93 294,100 V 129 H 273 Z" />
+              </g>
+
+              <!-- Brillos blancos en la parte superior de las letras -->
+              <g fill="#FFFFFF" opacity="0.45">
+                <rect x="35" y="59" width="16" height="3" rx="1.5" />
+                <rect x="85" y="59" width="16" height="3" rx="1.5" />
+                <rect x="114" y="78" width="14" height="2.8" rx="1.4" />
+                <rect x="183" y="78" width="15" height="2.8" rx="1.4" />
+                <ellipse cx="187" cy="56" rx="4" ry="2" transform="rotate(-25 187 56)" />
+                <rect x="276" y="78" width="14" height="2.8" rx="1.4" />
+              </g>
+
+              <!-- Espiga de trigo blanca estilizada dentro de la "o" y líneas horizontales blancas en "o" y "n" -->
+              <g fill="#FFFFFF">
+                <!-- Núcleo / espiga de trigo dentro de la "o" -->
+                <path d="M 225,102 C 225,94 233,89 242,89 C 238,94 237,98 237,102 C 237,106 238,110 242,115 C 233,115 225,110 225,102 Z" />
+                <path d="M 237,102 C 237,96 243,92 250,92 C 247,96 246,99 246,102 C 246,105 247,108 250,112 C 243,112 237,108 237,102 Z" />
+                <ellipse cx="253" cy="102" rx="5.5" ry="3.2" />
+                <!-- Líneas horizontales blancas que cruzan la "o" y la "n" -->
+                <rect x="206" y="101" width="130" height="2" />
+                <rect x="249" y="95.5" width="87" height="1.8" />
+                <rect x="249" y="106.5" width="87" height="1.8" />
+                <rect x="272" y="90.5" width="63" height="1.5" />
+                <rect x="272" y="111.5" width="63" height="1.5" />
+              </g>
+
+              <!-- Símbolo ® en azul marino (#162266) arriba a la derecha -->
+              <text x="328" y="69" fill="#162266" font-family="Inter, sans-serif" font-weight="800" font-size="14">®</text>
+            </g>
+
+            <!-- Lema serif debajo en azul marino (#162266): "Saludables por naturaleza" -->
+            <text x="170" y="154" text-anchor="middle" fill="#162266" font-family="Merriweather, Georgia, serif" font-weight="700" font-size="16.5" letter-spacing="0.2">
+              Saludables por naturaleza
+            </text>
+          </svg>
+        </a>
+
+        <div class="border-l border-slate-200 pl-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#162266] text-white">
+              Balanced Scorecard · CMI
+            </span>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#f0fdf4] text-[#15803D] ring-1 ring-[#bbf7d0]">
+              Alimentos y Bebidas Saludables
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-[#162266] leading-snug mt-1">
+            Cuadro de Mando Integral y Gestión de Procesos
+          </h1>
+          <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">
+            Control estratégico en tiempo real · Kaplan &amp; Norton · Aplicación integral Productos Unión
+          </p>
+        </div>
+      </div>
+
+      <!-- Controles en Tiempo Real: Modo Pulso ERP/CRM + Acciones -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <label for="livePulseToggle" class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#F8FAFC] border border-slate-200 hover:border-[#162266]/40 cursor-pointer select-none transition">
+          <input id="livePulseToggle" type="checkbox" class="sr-only peer" />
+          <div class="relative w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:bg-[#15803D] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+          <div class="text-xs">
+            <span class="font-bold text-slate-800 block leading-tight">Modo Pulso ERP/CRM</span>
+            <span id="pulseStatusText" class="text-[10px] text-slate-500 block leading-tight">Telemetría en espera</span>
+          </div>
+        </label>
+
+        <button id="btnOpenGoalBanner" type="button" class="px-3 py-2 rounded-xl text-xs font-bold text-[#162266] bg-[#eef2ff] hover:bg-[#e0e7ff] transition inline-flex items-center gap-1.5">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.5 7.5 9l3 3L21 3m0 0h-6m6 0v6M3 21h18"/>
+          </svg>
+          <span>Direccionamiento</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegación de 5 Pestañas Interactivas -->
+    <nav class="mt-3.5 pt-3 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Navegación principal del CMI">
+      <button class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2"
+              data-tab="dashboard" role="tab" aria-selected="true">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/></svg>
+        <span>1. Dashboard CMI</span>
+      </button>
+
+      <button class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2"
+              data-tab="registro" role="tab" aria-selected="false">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75"/></svg>
+        <span>2. Gestión y Registro en Vivo</span>
+        <span id="auditBadgeCount" class="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-[#D81E1E] text-white">0</span>
+      </button>
+
+      <button class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2"
+              data-tab="procesos" role="tab" aria-selected="false">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12a7.5 7.5 0 0 0 15 0m-15 0a7.5 7.5 0 1 1 15 0m-15 0H3m16.5 0H21m-1.5 0H12m-8.457 3.077 1.41-.513m14.095-5.13 1.41-.513M5.106 17.785l1.15-.964m11.49-9.642 1.149-.964M7.501 19.795l.75-1.3m7.5-12.99.75-1.3m-6.063 16.658.26-1.477m2.605-14.772.26-1.477m0 17.726-.26-1.477M10.698 4.614l-.26-1.477M16.5 19.794l-.75-1.299M7.5 4.205 12 12"/></svg>
+        <span>3. Procesos e Iniciativas</span>
+      </button>
+
+      <button class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2"
+              data-tab="mapa" role="tab" aria-selected="false">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
+        <span>4. Mapa Estratégico</span>
+      </button>
+
+      <button class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2"
+              data-tab="matriz" role="tab" aria-selected="false">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.375 19.5h17.25m-17.25 0a1.125 1.125 0 0 1-1.125-1.125M3.375 19.5h7.5c.621 0 1.125-.504 1.125-1.125m-9.75 0V5.625m0 12.75v-1.5c0-.621.504-1.125 1.125-1.125m18.375 2.625V5.625m0 12.75c0 .621-.504 1.125-1.125 1.125m1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125m0 3.75h-7.5A1.125 1.125 0 0 1 12 18.375m9.75-12.75c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125m19.5 0v1.5c0 .621-.504 1.125-1.125 1.125M2.25 5.625v1.5c0 .621.504 1.125 1.125 1.125m0 0h17.25m-17.25 0h7.5c.621 0 1.125.504 1.125 1.125M3.375 8.25c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125m17.25-3.75h-7.5c-.621 0-1.125.504-1.125 1.125m8.625-1.125c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125m-17.25 0h7.5m-7.5 0c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125M12 10.875v-1.5m0 1.5c0 .621-.504 1.125-1.125 1.125M12 10.875c0 .621.504 1.125 1.125 1.125m-2.25 0c.621 0 1.125.504 1.125 1.125M13.125 12h7.5m-7.5 0c-.621 0-1.125.504-1.125 1.125M20.625 12c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125m-17.25 0h7.5M12 14.625v-1.5m0 1.5c0 .621-.504 1.125-1.125 1.125M12 14.625c0 .621.504 1.125 1.125 1.125m-2.25 0c.621 0 1.125.504 1.125 1.125m0 1.5v-1.5m0 0c0-.621.504-1.125 1.125-1.125m0 0h7.5"/></svg>
+        <span>5. Matriz y Metodología (8 Pasos)</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= CONTENIDO PRINCIPAL ================= -->
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <!-- ============ PESTAÑA 1: DASHBOARD CMI (EJECUTIVO EN TIEMPO REAL) ============ -->
+  <section id="view-dashboard" class="view fade-in space-y-6">
+
+    <!-- Banner Estratégico Institucional de Productos Unión -->
+    <div id="strategicBanner" class="bg-gradient-to-br from-[#162266] via-[#1c2b78] to-[#23348c] text-white rounded-2xl shadow-card p-5 sm:p-6 relative overflow-hidden">
+      <div class="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#D81E1E]/20 blur-2xl pointer-events-none"></div>
+      <div class="absolute right-24 -bottom-16 h-44 w-44 rounded-full bg-[#D97706]/20 blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 grid gap-5 lg:grid-cols-12 items-center">
+        <div class="lg:col-span-8 space-y-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-widest bg-[#D81E1E] text-white px-2.5 py-0.5 rounded-md">
+              Direccionamiento Estratégico · Paso 1 y 2
+            </span>
+            <span class="text-xs text-indigo-200 font-medium">Jerarquía: Financiera (Cima) → Clientes → Procesos → Aprendizaje (Base)</span>
+          </div>
+          <p class="text-sm sm:text-base leading-relaxed">
+            <strong class="text-amber-300">Objetivo Estratégico General:</strong>
+            Aumentar la participación en el mercado de alimentos y bebidas saludables para lograr mayores ingresos y rentabilidad sostenible.
+          </p>
+          <p class="text-xs sm:text-sm text-indigo-100 leading-relaxed">
+            <strong class="text-white">Estrategia General:</strong>
+            Penetración y expansión de mercado mediante fortalecimiento de marca, excelencia en calidad operacional y optimización de la distribución y servicio al cliente/canal.
+          </p>
+        </div>
+
+        <div class="lg:col-span-4 bg-white/10 backdrop-blur-xs rounded-xl p-4 ring-1 ring-white/15">
+          <p class="text-[11px] uppercase tracking-wider font-bold text-amber-300 mb-2">Portafolio Saludable Productos Unión</p>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/15 text-white">🥖 Panificados</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/15 text-white">🍪 Galletas</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/15 text-white">🌾 Cereales</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/15 text-white">🧃 Bebidas</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/15 text-white">🎄 Panetones</span>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between text-xs">
+            <span class="text-indigo-200">Ejecución de Iniciativas:</span>
+            <span id="bannerInitProgress" class="font-extrabold text-emerald-300">0% completado</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Tarjetas KPI Globales -->
+    <div id="kpiRow" class="grid gap-4 grid-cols-2 lg:grid-cols-4"></div>
+
+    <!-- 4 Tarjetas de Perspectiva con Anillos SVG Animados -->
+    <div id="perspectiveCards" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"></div>
+
+    <!-- Gráficos Chart.js: Barras Comparativas + Radar de Equilibrio -->
+    <div class="grid gap-6 lg:grid-cols-5">
+      <div class="bg-white rounded-2xl shadow-card p-5 lg:col-span-3 border border-slate-200/70">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
+          <div>
+            <h3 class="font-extrabold text-[#162266] text-base">Actual vs Meta por Indicador</h3>
+            <p id="barSubtitle" class="text-xs text-slate-500 mt-0.5">Valores normalizados: la meta planificada equivale a 100%.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="barPerspectiveFilter" aria-label="Filtrar perspectiva" class="rounded-lg border border-slate-300 bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#162266]">
+              <option value="all">Todas las perspectivas</option>
+            </select>
+            <select id="barModeSelect" aria-label="Modo de visualización" class="rounded-lg border border-slate-300 bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#162266]">
+              <option value="norm">Normalizado (%)</option>
+              <option value="raw">Valores reales</option>
+            </select>
+          </div>
+        </div>
+        <div class="relative h-80"><canvas id="barChart"></canvas></div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-card p-5 lg:col-span-2 border border-slate-200/70">
+        <h3 class="font-extrabold text-[#162266] text-base">Equilibrio Estratégico por Perspectiva</h3>
+        <p class="text-xs text-slate-500 mt-0.5 mb-4">Comparación radial del avance promedio frente al 100% de meta.</p>
+        <div class="relative h-80"><canvas id="radarChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Panel Interactivo: Simulador de Efecto Cascada (What-If) -->
+    <div class="bg-white rounded-2xl shadow-card border border-slate-200/80 overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-[#eef2ff] via-white to-[#fffbeb] border-b border-slate-200/80 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-[#162266] text-white">Simulador What-If</span>
+            <h3 class="font-extrabold text-[#162266] text-base">Simulador de Efecto Cascada (Hipótesis H1 → H2 → H3)</h3>
+          </div>
+          <p class="text-xs text-slate-600 mt-0.5">Ajusta los inductores internos (<strong class="text-[#15803D]">Aprendizaje A1–A3</strong> y <strong class="text-[#4338CA]">Procesos P1–P2</strong>) para proyectar en vivo su impacto en <strong class="text-[#0284C7]">Clientes</strong> y <strong class="text-[#D81E1E]">Finanzas</strong>.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnResetSim" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 bg-white border border-slate-300 hover:bg-slate-50 transition">
+            Sincronizar con Hoy
+          </button>
+          <button id="btnApplySim" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-white bg-[#D81E1E] hover:bg-[#b91c1c] transition shadow-xs">
+            Aplicar Proyección al CMI
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 grid gap-6 lg:grid-cols-12 items-center">
+        <!-- Sliders de Inductores (Causa) -->
+        <div class="lg:col-span-7 grid gap-4 sm:grid-cols-2">
+          <div class="rounded-xl bg-[#f0fdf4]/70 border border-[#bbf7d0] p-3.5 space-y-3">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-[#15803D]">Base · Aprendizaje y Crecimiento (H1)</p>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>A1 · Cobertura Incentivos</span>
+                <span id="simValA1" class="font-extrabold text-[#15803D]">40%</span>
+              </div>
+              <input id="simSliderA1" type="range" min="0" max="100" step="1" value="40" class="union-slider w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>A2 · Clima Laboral</span>
+                <span id="simValA2" class="font-extrabold text-[#15803D]">72%</span>
+              </div>
+              <input id="simSliderA2" type="range" min="0" max="100" step="1" value="72" class="union-slider" style="width:100%" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>A3 · Capacitaciones / año</span>
+                <span id="simValA3" class="font-extrabold text-[#15803D]">1 cursos</span>
+              </div>
+              <input id="simSliderA3" type="range" min="0" max="4" step="0.5" value="1" class="union-slider w-full" />
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-[#eef2ff]/70 border border-[#c7d2fe] p-3.5 space-y-3">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-[#4338CA]">Causa · Procesos Internos (H2)</p>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>P1 · Pedidos Perfectos (OTIF)</span>
+                <span id="simValP1" class="font-extrabold text-[#4338CA]">82%</span>
+              </div>
+              <input id="simSliderP1" type="range" min="50" max="100" step="1" value="82" class="union-slider w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>P2 · Nuevos Prod. / Mejoras</span>
+                <span id="simValP2" class="font-extrabold text-[#4338CA]">1 proy.</span>
+              </div>
+              <input id="simSliderP2" type="range" min="0" max="5" step="1" value="1" class="union-slider w-full" />
+            </div>
+            <div class="pt-1 text-[11px] text-slate-600 bg-white/80 rounded-lg p-2 border border-indigo-100">
+              <strong class="text-[#162266]">Regla Causal:</strong> Mejoras en A1–A3 potencian P1–P2, impulsando C1–C3 y elevando ventas (F2) y ROI (F1).
+            </div>
+          </div>
+        </div>
+
+        <!-- Resultados Proyectados en Clientes y Finanzas -->
+        <div class="lg:col-span-5 rounded-xl bg-[#F8FAFC] border border-slate-200 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#162266]">Impacto Proyectado (H2 → H3)</span>
+            <span id="simGlobalBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#162266] text-white">CMI Proy: 59.1%</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-white p-2.5 rounded-lg border border-sky-200">
+              <span class="text-[10px] font-bold uppercase text-[#0284C7] block">C1 · Retención Clientes</span>
+              <div class="flex items-baseline justify-between mt-1">
+                <strong id="simProjC1" class="text-base font-extrabold text-slate-800">50.0%</strong>
+                <span class="text-[10px] text-slate-400">Meta: 70%</span>
+              </div>
+            </div>
+            <div class="bg-white p-2.5 rounded-lg border border-sky-200">
+              <span class="text-[10px] font-bold uppercase text-[#0284C7] block">C2 · Satisfacción</span>
+              <div class="flex items-baseline justify-between mt-1">
+                <strong id="simProjC2" class="text-base font-extrabold text-slate-800">80.0 pts</strong>
+                <span class="text-[10px] text-slate-400">Meta: 95 pts</span>
+              </div>
+            </div>
+            <div class="bg-white p-2.5 rounded-lg border border-sky-200">
+              <span class="text-[10px] font-bold uppercase text-[#0284C7] block">C3 · Valor Marca (Base X)</span>
+              <div class="flex items-baseline justify-between mt-1">
+                <strong id="simProjC3" class="text-base font-extrabold text-slate-800">+0.0%</strong>
+                <span class="text-[10px] text-slate-400">Meta: +20%</span>
+              </div>
+            </div>
+            <div class="bg-white p-2.5 rounded-lg border border-red-200">
+              <span class="text-[10px] font-bold uppercase text-[#D81E1E] block">F2 · Crecimiento Ventas</span>
+              <div class="flex items-baseline justify-between mt-1">
+                <strong id="simProjF2" class="text-base font-extrabold text-slate-800">5.0%</strong>
+                <span class="text-[10px] text-slate-400">Meta: 12%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-r from-[#fef2f2] to-white p-3 rounded-lg border border-[#fecaca] flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase text-[#D81E1E] block">F1 · ROI Proyectado (Rentabilidad)</span>
+              <span class="text-[11px] text-slate-500">Meta estratégica: 10.0%</span>
+            </div>
+            <strong id="simProjF1" class="text-xl font-extrabold text-[#D81E1E]">6.0%</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla Interactiva de Indicadores con Ajuste Rápido en Vivo y Ficha Técnica -->
+    <div class="bg-white rounded-2xl shadow-card overflow-hidden border border-slate-200/80">
+      <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h3 class="font-extrabold text-[#162266] text-base">Tablero Operativo de Indicadores (Ajuste en Tiempo Real)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Modifica directamente cualquier valor con <code class="bg-slate-100 px-1 rounded">-</code> / <code class="bg-slate-100 px-1 rounded">+</code> o haz clic en <strong>Ficha</strong> para ver fórmula e iniciativa.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600">
+          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-[#15803D]"></span>En meta (≥90%)</span>
+          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-[#D97706]"></span>En riesgo (60–89%)</span>
+          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-[#D81E1E]"></span>Crítico (&lt;60%)</span>
+        </div>
+      </div>
+      <div id="indicatorTable" class="divide-y divide-slate-100"></div>
+    </div>
+  </section>
+
+  <!-- ============ PESTAÑA 2: GESTIÓN Y REGISTRO DE DATOS (TIEMPO REAL POR ROL) ============ -->
+  <section id="view-registro" class="view hidden fade-in space-y-6">
+    <!-- Barra de Rol de Área y Acciones -->
+    <div class="bg-white rounded-2xl shadow-card p-4 sm:p-5 border border-slate-200/80 flex flex-col lg:flex-row lg:items-center gap-4 justify-between">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+        <label for="roleSelect" class="text-sm font-extrabold text-[#162266] shrink-0">Rol de Área:</label>
+        <select id="roleSelect" class="rounded-xl border border-slate-300 bg-[#F8FAFC] px-3.5 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#162266]"></select>
+        <p id="roleHint" class="text-xs text-slate-500">Acceso global habilitado para todas las perspectivas.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btnReset" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+          Restablecer valores oficiales
+        </button>
+        <button id="btnExportJson" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#162266] bg-[#eef2ff] hover:bg-[#e0e7ff] transition">
+          Exportar JSON
+        </button>
+        <button id="btnGoDashboard" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#D81E1E] hover:bg-[#b91c1c] transition shadow-xs">
+          Ver en Dashboard →
+        </button>
+      </div>
+    </div>
+
+    <!-- Tarjetas de Edición en Vivo por Perspectiva -->
+    <div id="formsContainer" class="grid gap-6 lg:grid-cols-2"></div>
+
+    <!-- Bitácora de Actualizaciones en Tiempo Real (Horario Peruano PET) -->
+    <div class="bg-white rounded-2xl shadow-card border border-slate-200/80 overflow-hidden">
+      <div class="px-5 py-4 bg-[#162266] text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+          <div>
+            <h3 class="font-bold text-sm sm:text-base">Bitácora de Auditoría en Tiempo Real — Horario Oficial del Perú (PET · America/Lima)</h3>
+            <p class="text-xs text-indigo-200">Registro cronológico automático de cambios en indicadores, simulaciones e hitos de procesos.</p>
+          </div>
+        </div>
+        <button id="btnClearLog" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition self-start sm:self-auto">
+          Limpiar bitácora
+        </button>
+      </div>
+      <div id="auditLogList" class="divide-y divide-slate-100 max-h-80 overflow-y-auto"></div>
+    </div>
+  </section>
+
+  <!-- ============ PESTAÑA 3: PROCESOS E INICIATIVAS ESTRATÉGICAS ============ -->
+  <section id="view-procesos" class="view hidden fade-in space-y-6">
+    <!-- Arquitectura de Macroprocesos de Productos Unión -->
+    <div class="bg-white rounded-2xl shadow-card p-5 sm:p-6 border border-slate-200/80">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#4338CA] text-white">Cadena de Valor · Productos Unión</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#162266] mt-1">Arquitectura Integral de Procesos e Iniciativas Estratégicas</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Articulación de los 3 macroprocesos del CMI con los 10 indicadores y planes de acción operativos.</p>
+        </div>
+        <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-2.5 text-right shrink-0">
+          <span class="text-[11px] uppercase font-bold text-slate-400 block">Avance Global de Iniciativas</span>
+          <strong id="globalInitiativesPct" class="text-xl font-extrabold text-[#162266]">0%</strong>
+        </div>
+      </div>
+
+      <!-- 3 Macroprocesos -->
+      <div class="mt-5 grid gap-5 lg:grid-cols-3">
+        <!-- Macroproceso 1 -->
+        <div class="rounded-2xl border-2 border-[#D81E1E]/25 bg-gradient-to-b from-[#fef2f2]/60 to-white p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#D81E1E]">1. Procesos Estratégicos y de Gestión</span>
+              <span id="macroPct1" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-[#D81E1E] text-white">0%</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              Dirección corporativa, planeación estratégica, benchmarking financiero, control de márgenes por línea saludable y rendición de cuentas gerencial.
+            </p>
+            <ul class="mt-3 space-y-1.5 text-xs text-slate-700">
+              <li class="flex items-start gap-2"><span class="text-[#D81E1E] font-bold">•</span>Planeación estratégica y despliegue BSC</li>
+              <li class="flex items-start gap-2"><span class="text-[#D81E1E] font-bold">•</span>Benchmarking financiero y control de costos</li>
+              <li class="flex items-start gap-2"><span class="text-[#D81E1E] font-bold">•</span>Expansión de canales tradicionales y modernos</li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-red-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+            <span>Indicadores vinculados:</span>
+            <span class="font-extrabold text-[#D81E1E]">F1 · F2</span>
+          </div>
+        </div>
+
+        <!-- Macroproceso 2 -->
+        <div class="rounded-2xl border-2 border-[#4338CA]/25 bg-gradient-to-b from-[#eef2ff]/60 to-white p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#4338CA]">2. Procesos Misionales / Operacionales e I+D</span>
+              <span id="macroPct2" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-[#4338CA] text-white">0%</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              Núcleo productivo y comercial: I+D saludable, manufactura bajo ISO 9001 / HACCP / BPM, distribución perfecta (OTIF), fidelización y posicionamiento de marca.
+            </p>
+            <ul class="mt-3 space-y-1.5 text-xs text-slate-700">
+              <li class="flex items-start gap-2"><span class="text-[#4338CA] font-bold">•</span>I+D: reformulación nutricional y empaques ecoeficientes</li>
+              <li class="flex items-start gap-2"><span class="text-[#4338CA] font-bold">•</span>Manufactura e inocuidad (ISO 9001 / HACCP / BPM)</li>
+              <li class="flex items-start gap-2"><span class="text-[#4338CA] font-bold">•</span>Logística, almacén y distribución perfecta (OTIF)</li>
+              <li class="flex items-start gap-2"><span class="text-[#4338CA] font-bold">•</span>Gestión comercial, postventa y marca saludable</li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-indigo-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+            <span>Indicadores vinculados:</span>
+            <span class="font-extrabold text-[#4338CA]">P1 · P2 · C1 · C2 · C3</span>
+          </div>
+        </div>
+
+        <!-- Macroproceso 3 -->
+        <div class="rounded-2xl border-2 border-[#15803D]/25 bg-gradient-to-b from-[#f0fdf4]/60 to-white p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#15803D]">3. Procesos de Apoyo y Capital Intelectual</span>
+              <span id="macroPct3" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-[#15803D] text-white">0%</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              Soporte organizacional y tecnológico: gestión humana, bonos por productividad, clima laboral, capacitación continua y plataformas ERP/CRM/Calidad/RR.HH.
+            </p>
+            <ul class="mt-3 space-y-1.5 text-xs text-slate-700">
+              <li class="flex items-start gap-2"><span class="text-[#15803D] font-bold">•</span>Incentivos variables en planta y fuerza de ventas</li>
+              <li class="flex items-start gap-2"><span class="text-[#15803D] font-bold">•</span>Bienestar laboral, clima y comunicación interna</li>
+              <li class="flex items-start gap-2"><span class="text-[#15803D] font-bold">•</span>Capacitación en BPM, ERP y ventas consultivas</li>
+              <li class="flex items-start gap-2"><span class="text-[#15803D] font-bold">•</span>Sistemas TI integrados: ERP, CRM, Calidad y RR.HH.</li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-green-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+            <span>Indicadores vinculados:</span>
+            <span class="font-extrabold text-[#15803D]">A1 · A2 · A3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gestor Interactivo de Hitos e Iniciativas Estratégicas (10 Iniciativas del CMI) -->
+    <div class="bg-white rounded-2xl shadow-card border border-slate-200/80 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h3 class="font-extrabold text-[#162266] text-base">Gestor Interactivo de Hitos por Iniciativa Estratégica (Paso 7)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Marca los entregables operativos completados en planta, logística, I+D, comercial o RR.HH. para actualizar el avance en tiempo real.</p>
+        </div>
+        <select id="initPerspectiveFilter" class="rounded-xl border border-slate-300 bg-[#F8FAFC] px-3 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#162266]">
+          <option value="all">Todas las iniciativas (10)</option>
+          <option value="fin">Financiera (F1–F2)</option>
+          <option value="cli">Clientes (C1–C3)</option>
+          <option value="pro">Procesos Internos (P1–P2)</option>
+          <option value="apr">Aprendizaje y Crecimiento (A1–A3)</option>
+        </select>
+      </div>
+      <div id="initiativesGrid" class="p-5 grid gap-5 md:grid-cols-2"></div>
+    </div>
+  </section>
+
+  <!-- ============ PESTAÑA 4: MAPA ESTRATÉGICO INTERACTIVO (CAUSA-EFECTO) ============ -->
+  <section id="view-mapa" class="view hidden fade-in space-y-6">
+    <div class="bg-white rounded-2xl shadow-card p-5 sm:p-7 border border-slate-200/80">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#162266] text-white">Paso 4 · Relaciones Causa-Efecto</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#162266] mt-1">Mapa Estratégico Interactivo de Productos Unión</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Haz clic en cualquier objetivo (<code class="bg-slate-100 px-1 rounded">F1..A3</code>) para iluminar su cadena causal completa (inductores abajo → resultados arriba).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#f0fdf4] text-[#15803D] ring-1 ring-[#bbf7d0]">
+            <span class="h-2 w-2 rounded-full bg-[#15803D]"></span>Inductores (Causa)
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#fef2f2] text-[#D81E1E] ring-1 ring-[#fecaca]">
+            <span class="h-2 w-2 rounded-full bg-[#D81E1E]"></span>Resultados (Efecto)
+          </span>
+          <button id="btnClearMapSelection" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            Ver todo el mapa
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor relativo del Mapa con SVG de conectores dinámicos -->
+      <div id="strategicMapWrapper" class="relative mt-6 select-none">
+        <!-- SVG Overlay para flechas causales -->
+        <svg id="mapConnectorsSvg" class="absolute inset-0 w-full h-full pointer-events-none z-10" aria-hidden="true"></svg>
+
+        <div class="relative z-20 space-y-6">
+          <!-- NIVEL 4 (CIMA): PERSPECTIVA FINANCIERA -->
+          <div class="rounded-2xl border-2 border-[#D81E1E]/25 bg-gradient-to-r from-[#fef2f2]/75 via-white to-[#fef2f2]/75 p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#D81E1E]">Perspectiva Financiera · Resultado Final</span>
+              <span id="mapPerspPct-fin" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#D81E1E] text-white">50.8%</span>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2 max-w-3xl mx-auto">
+              <button type="button" data-node-id="F2" class="map-node text-left bg-white rounded-xl p-3.5 border-2 border-[#D81E1E]/40 hover:border-[#D81E1E]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-[#D81E1E] text-white">F2</span>
+                  <span class="node-pct text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">41.7%</span>
+                </div>
+                <p class="font-bold text-sm text-slate-900 mt-1.5">Crecimiento en Ventas</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Hoy: <strong class="node-actual">5%</strong> · Meta: 12%</p>
+              </button>
+
+              <button type="button" data-node-id="F1" class="map-node text-left bg-white rounded-xl p-3.5 border-2 border-[#D81E1E]/40 hover:border-[#D81E1E]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-[#D81E1E] text-white">F1</span>
+                  <span class="node-pct text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">60.0%</span>
+                </div>
+                <p class="font-bold text-sm text-slate-900 mt-1.5">Rentabilidad del Negocio (ROI)</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Hoy: <strong class="node-actual">6%</strong> · Meta: 10%</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- NIVEL 3: PERSPECTIVA CLIENTES -->
+          <div class="rounded-2xl border-2 border-[#0284C7]/25 bg-gradient-to-r from-[#f0f9ff]/75 via-white to-[#f0f9ff]/75 p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#0284C7]">Perspectiva Clientes · Resultado Comercial</span>
+              <span id="mapPerspPct-cli" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#0284C7] text-white">51.9%</span>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-3">
+              <button type="button" data-node-id="C1" class="map-node text-left bg-white rounded-xl p-3.5 border-2 border-[#0284C7]/40 hover:border-[#0284C7]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-[#0284C7] text-white">C1</span>
+                  <span class="node-pct text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">71.4%</span>
+                </div>
+                <p class="font-bold text-sm text-slate-900 mt-1.5">Fidelización de Clientes</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Hoy: <strong class="node-actual">50%</strong> · Meta: 70%</p>
+              </button>
+
+              <button type="button" data-node-id="C2" class="map-node text-left bg-white rounded-xl p-3.5 border-2 border-[#0284C7]/40 hover:border-[#0284C7]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-[#0284C7] text-white">C2</span>
+                  <span class="node-pct text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">84.2%</span>
+                </div>
+                <p class="font-bold text-sm text-slate-900 mt-1.5">Satisfacción del Cliente</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Hoy: <strong class="node-actual">80 pts</strong> · Meta: 95 pts</p>
+              </button>
+
+              <button type="button" data-node-id="C3" class="map-node text-left bg-white rounded-xl p-3.5 border-2 border-[#0284C7]/40 hover:border-[#0284C7]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-[#0284C7] text-white">C3</span>
+                  <span class="node-pct text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">Base X</span>
+                </div>
+                <p class="font-bold text-sm text-slate-900 mt-1.5">Fortalecimiento de Marca</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Hoy: <strong class="node-actual">Base X (+0%)</strong> · Meta: +20%</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- NIVEL 2: PERSPECTIVA PROCESOS INTERNOS -->
+          <div class="rounded-2xl border-2 border-[#4338CA]/25 bg-gradient-to-r from-[#eef2ff]/75 via-white to-[#eef2ff]/75 p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#4338CA]">Perspectiva Procesos Internos · Causa Operacional</span>
+              <span id="mapPerspPct-pro" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#4338CA] text-white">59.8%</span>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2 max-w-3xl mx-auto">
+              <button type="button" data-node-id="P1" class="map-node text-left bg-white rounded-xl p-3.5 border-2 border-[#4338CA]/40 hover:border-[#4338CA]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-[#4338CA] text-white">P1</span>
+                  <span class="node-pct text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">86.3%</span>
+                </div>
+                <p class="font-bold text-sm text-slate-900 mt-1.5">Calidad Operacional (OTIF)</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Hoy: <strong class="node-actual">82%</strong> · Meta: 95%</p>
+              </button>
+
+              <button type="button" data-node-id="P2" class="map-node text-left bg-white rounded-xl p-3.5 border-2 border-[#4338CA]/40 hover:border-[#4338CA]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-[#4338CA] text-white">P2</span>
+                  <span class="node-pct text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">33.3%</span>
+                </div>
+                <p class="font-bold text-sm text-slate-900 mt-1.5">Innovación y Desarrollo</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Hoy: <strong class="node-actual">1 proy.</strong> · Meta: 3 proy.</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- NIVEL 1 (BASE): PERSPECTIVA APRENDIZAJE Y CRECIMIENTO -->
+          <div class="rounded-2xl border-2 border-[#15803D]/25 bg-gradient-to-r from-[#f0fdf4]/75 via-white to-[#f0fdf4]/75 p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#15803D]">Perspectiva Aprendizaje y Crecimiento · Base Organizacional</span>
+              <span id="mapPerspPct-apr" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#15803D] text-white">52.7%</span>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-3">
+              <button type="button" data-node-id="A1" class="map-node text-left bg-white rounded-xl p-3.5 border-2 border-[#15803D]/40 hover:border-[#15803D]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-[#15803D] text-white">A1</span>
+                  <span class="node-pct text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">40.0%</span>
+                </div>
+                <p class="font-bold text-sm text-slate-900 mt-1.5">Incentivos y Retribución</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Hoy: <strong class="node-actual">40%</strong> · Meta: 100%</p>
+              </button>
+
+              <button type="button" data-node-id="A2" class="map-node text-left bg-white rounded-xl p-3.5 border-2 border-[#15803D]/40 hover:border-[#15803D]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-[#15803D] text-white">A2</span>
+                  <span class="node-pct text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">84.7%</span>
+                </div>
+                <p class="font-bold text-sm text-slate-900 mt-1.5">Clima Organizacional</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Hoy: <strong class="node-actual">72%</strong> · Meta: 85%</p>
+              </button>
+
+              <button type="button" data-node-id="A3" class="map-node text-left bg-white rounded-xl p-3.5 border-2 border-[#15803D]/40 hover:border-[#15803D]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-[#15803D] text-white">A3</span>
+                  <span class="node-pct text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">33.3%</span>
+                </div>
+                <p class="font-bold text-sm text-slate-900 mt-1.5">Capacitación Técnica y Comercial</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Hoy: <strong class="node-actual">1 cursos</strong> · Meta: 3 cursos</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detalle dinámico del nodo seleccionado -->
+      <div id="selectedNodeDetail" class="mt-6 rounded-xl bg-[#eef2ff]/60 border border-[#c7d2fe] p-4 hidden"></div>
+
+      <!-- Validación Lógica de Hipótesis Causa-Efecto (SI... ENTONCES...) -->
+      <div class="mt-6 grid gap-4 md:grid-cols-3">
+        <div id="hypCard1" class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 transition-all">
+          <p class="text-xs font-extrabold text-[#15803D] uppercase tracking-wider">Nivel 1 → Nivel 2 · Hipótesis H1</p>
+          <p class="text-xs sm:text-sm text-slate-700 mt-2 leading-relaxed">
+            <strong>SI</strong> implementamos planes de incentivos (<strong>A1</strong>) y capacitación técnica/comercial (<strong>A3</strong>), <strong>ENTONCES</strong> mejoramos el clima organizacional (<strong>A2</strong>), impulsamos la calidad operacional (<strong>P1</strong>) y fomentamos la innovación (<strong>P2</strong>).
+          </p>
+        </div>
+        <div id="hypCard2" class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 transition-all">
+          <p class="text-xs font-extrabold text-[#4338CA] uppercase tracking-wider">Nivel 2 → Nivel 3 · Hipótesis H2</p>
+          <p class="text-xs sm:text-sm text-slate-700 mt-2 leading-relaxed">
+            <strong>SI</strong> garantizamos calidad operacional y entregas oportunas (<strong>P1</strong>), <strong>ENTONCES</strong> incrementamos satisfacción (<strong>C2</strong>) y fidelización (<strong>C1</strong>); y <strong>SI</strong> impulsamos innovación (<strong>P2</strong>), fortalecemos la marca (<strong>C3</strong>) y satisfacción (<strong>C2</strong>).
+          </p>
+        </div>
+        <div id="hypCard3" class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 transition-all">
+          <p class="text-xs font-extrabold text-[#D81E1E] uppercase tracking-wider">Nivel 3 → Nivel 4 · Hipótesis H3</p>
+          <p class="text-xs sm:text-sm text-slate-700 mt-2 leading-relaxed">
+            <strong>SI</strong> aumentamos satisfacción (<strong>C2</strong>) y fidelización (<strong>C1</strong>), <strong>ENTONCES</strong> logramos crecimiento sostenido en ventas (<strong>F2</strong>); y <strong>SI</strong> fortalecemos la marca (<strong>C3</strong>) junto con ventas (<strong>F2</strong>), incrementamos la rentabilidad (<strong>F1</strong>).
+          </p>
+        </div>
+      </div>
+
+      <p class="mt-4 text-xs text-slate-400 italic">
+        Nota metodológica: estas relaciones son hipótesis estratégicas previstas (Kaplan &amp; Norton, 1996); no implican causalidad comprobada empíricamente.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ PESTAÑA 5: MATRIZ DE TRAZABILIDAD Y MARCO METODOLÓGICO (8 PASOS) ============ -->
+  <section id="view-matriz" class="view hidden fade-in space-y-6">
+
+    <!-- Tabla Maestra de Control y Trazabilidad (11 Columnas) -->
+    <div class="bg-white rounded-2xl shadow-card overflow-hidden border border-slate-200/80">
+      <div class="px-5 py-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#162266] text-white">Pasos 5 a 8 · Trazabilidad</span>
+          <h2 class="font-extrabold text-[#162266] text-base sm:text-lg mt-1">Matriz Completa de Control y Trazabilidad del CMI — Productos Unión</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Objetivos (Verbo infinitivo + QUÉ + PARA QUÉ), línea base, metas, brecha dinámica, fórmulas, fuentes, responsables e iniciativas.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="matrixSearchInput" type="search" placeholder="Buscar indicador, responsable..." class="rounded-xl border border-slate-300 bg-[#F8FAFC] px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#162266]" />
+          <select id="matrixPerspFilter" class="rounded-xl border border-slate-300 bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#162266]">
+            <option value="all">Todas las perspectivas</option>
+            <option value="fin">Financiera</option>
+            <option value="cli">Clientes</option>
+            <option value="pro">Procesos Internos</option>
+            <option value="apr">Aprendizaje y Crecimiento</option>
+          </select>
+          <button id="btnExportCsv" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-[#15803D] hover:bg-[#166534] transition shadow-xs">
+            Exportar CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-[1250px] w-full text-sm">
+          <thead class="bg-[#162266] text-white text-[11px] uppercase tracking-wider">
+            <tr>
+              <th class="text-left px-3.5 py-3">Perspectiva</th>
+              <th class="text-left px-3.5 py-3">Código · Objetivo (Verbo + QUÉ + PARA QUÉ)</th>
+              <th class="text-left px-3.5 py-3">Indicador</th>
+              <th class="text-right px-3.5 py-3">Hoy</th>
+              <th class="text-right px-3.5 py-3">Meta</th>
+              <th class="text-right px-3.5 py-3">Brecha</th>
+              <th class="text-left px-3.5 py-3">Frecuencia</th>
+              <th class="text-left px-3.5 py-3">Fórmula / Criterio</th>
+              <th class="text-left px-3.5 py-3">Fuente</th>
+              <th class="text-left px-3.5 py-3">Responsable</th>
+              <th class="text-left px-3.5 py-3">Iniciativa Estratégica</th>
+            </tr>
+          </thead>
+          <tbody id="matrizBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Guía Interactiva: Secuencia Metodológica de Diseño en 8 Pasos -->
+    <div class="bg-white rounded-2xl shadow-card p-5 sm:p-6 border border-slate-200/80">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#D97706] text-white">Marco Teórico y Metodológico</span>
+          <h3 class="text-lg font-extrabold text-[#162266] mt-1">Secuencia Metodológica de Diseño del CMI (8 Pasos · Kaplan &amp; Norton)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Selecciona cada paso para explorar su fundamento metodológico y su aplicación directa en Productos Unión.</p>
+        </div>
+      </div>
+
+      <!-- Selector de 8 Pasos -->
+      <div id="stepsTabs" class="mt-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
+
+      <!-- Panel de contenido del Paso seleccionado -->
+      <div id="stepDetailPanel" class="mt-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 p-5"></div>
+
+      <!-- Los 4 Propósitos del CMI + Síntesis de Componentes -->
+      <div class="mt-6 grid gap-5 lg:grid-cols-2">
+        <div class="rounded-2xl border border-slate-200 p-4">
+          <h4 class="font-extrabold text-sm text-[#162266] uppercase tracking-wider mb-3">Los 4 Propósitos Centrales del CMI</h4>
+          <div class="grid gap-2.5 sm:grid-cols-2 text-xs">
+            <div class="p-3 rounded-xl bg-[#eef2ff]/60 border border-indigo-100">
+              <strong class="text-[#162266] block">1. Ejecución Estratégica</strong>
+              <p class="text-slate-600 mt-1">Facilita la puesta en marcha y comunicación de la estrategia planeada en toda la organización.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-[#f0f9ff]/60 border border-sky-100">
+              <strong class="text-[#0284C7] block">2. Alineamiento Organizacional</strong>
+              <p class="text-slate-600 mt-1">Alinea los objetivos y acciones de los distintos ámbitos y niveles operativos con la estrategia global.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-[#f0fdf4]/60 border border-green-100">
+              <strong class="text-[#15803D] block">3. Control Equilibrado</strong>
+              <p class="text-slate-600 mt-1">Combina indicadores financieros (de resultado) y no financieros (inductores de actuación futura).</p>
+            </div>
+            <div class="p-3 rounded-xl bg-[#fffbeb]/60 border border-amber-100">
+              <strong class="text-[#D97706] block">4. Rendición de Cuentas</strong>
+              <p class="text-slate-600 mt-1">Establece parámetros únicos definidos por la gerencia con responsables claros y trazabilidad.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 p-4">
+          <h4 class="font-extrabold text-sm text-[#162266] uppercase tracking-wider mb-3">Síntesis Final de Componentes del CMI</h4>
+          <div class="grid gap-2.5 sm:grid-cols-2 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <strong class="text-[#D81E1E] block">Objetivo Estratégico</strong>
+              <p class="text-slate-600 mt-1">Declaración de lo crítico para el éxito. Estructura: <em>Verbo infinitivo + QUÉ + PARA QUÉ</em>.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <strong class="text-[#0284C7] block">Indicadores</strong>
+              <p class="text-slate-600 mt-1">Variables cuantitativas o cualitativas de medición y seguimiento frente a lo planeado.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <strong class="text-[#15803D] block">Metas</strong>
+              <p class="text-slate-600 mt-1">Nivel de desempeño planificado a futuro calculado a partir de la brecha frente al estado actual.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <strong class="text-[#4338CA] block">Iniciativas</strong>
+              <p class="text-slate-600 mt-1">Proyectos y acciones clave requeridas para cerrar brechas e impulsar el mapa desde la base.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Modal Ficha Técnica del Indicador -->
+<div id="indicatorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="bg-white rounded-2xl shadow-elevated max-w-xl w-full overflow-hidden border border-slate-200 fade-in">
+    <div id="modalHeader" class="px-5 py-4 text-white flex items-center justify-between bg-[#162266]">
+      <div>
+        <span id="modalPerspBadge" class="text-[11px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded">Perspectiva</span>
+        <h3 id="modalTitle" class="text-base sm:text-lg font-extrabold mt-1">Ficha Técnica del Indicador</h3>
+      </div>
+      <button id="btnCloseModal" type="button" class="h-8 w-8 rounded-lg bg-white/15 hover:bg-white/25 grid place-items-center text-white transition" aria-label="Cerrar ficha">
+        ✕
+      </button>
+    </div>
+    <div id="modalBody" class="p-5 space-y-4 text-sm"></div>
+  </div>
+</div>
+
+<!-- Notificación Flotante Toast -->
+<div id="toast" role="status" aria-live="polite" class="toast fixed bottom-5 right-5 z-50 opacity-0 translate-y-3 pointer-events-none bg-[#162266] text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-elevated flex items-center gap-2.5 border border-white/15"></div>
+
+<!-- Footer Corporativo -->
+<footer class="bg-white border-t border-slate-200 py-5 px-4 text-center text-xs text-slate-500">
+  <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+    <p><strong class="text-[#162266]">Productos Unión®</strong> · <em>Saludables por naturaleza</em> · Cuadro de Mando Integral (Balanced Scorecard)</p>
+    <p>Sincronizado con Horario Oficial del Perú (<code class="text-[#162266] font-semibold">America/Lima · UTC-5</code>) · Persistencia local activa</p>
+  </div>
+</footer>
+
+<script>
+/* =====================================================================
+   1. DATOS OFICIALES DE PRODUCTOS UNIÓN — 10 INDICADORES E INICIATIVAS
+   ===================================================================== */
+const STORAGE_KEY = 'productos_union_cmi_v2';
+
+const DEFAULT_DATA = [
+  {
+    id: 'fin',
+    nombre: 'Financiera',
+    corto: 'Financiera',
+    area: 'Gerencia Financiera y Comercial',
+    color: '#D81E1E',
+    badgeBg: 'bg-[#fef2f2] text-[#D81E1E] ring-1 ring-[#fecaca]',
+    icon: 'M12 6v12m-3-2.82.88.66c1.17.88 3.07.88 4.24 0 1.17-.88 1.17-2.3 0-3.18C13.54 12.22 12.77 12 12 12c-.73 0-1.45-.22-2-.66-1.1-.88-1.1-2.3 0-3.18s2.9-.88 4 0l.42.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+    indicadores: [
+      {
+        id: 'F1',
+        tituloCorto: 'Rentabilidad',
+        objetivo: 'Incrementar la rentabilidad del negocio para asegurar una mejor relación costo/utilidad y retorno sostenible.',
+        nombre: 'ROI (Retorno sobre inversión)',
+        actual: 6,
+        meta: 10,
+        min: 0,
+        max: 20,
+        step: 0.5,
+        unidad: '%',
+        frecuencia: 'Semestral',
+        formula: '(Utilidad de gestión / Total activos) × 100%',
+        fuente: 'Sistema ERP',
+        responsable: 'Gerente Financiero',
+        iniciativa: 'Benchmarking financiero y control de márgenes (efecto cascada)',
+        hitos: [
+          { id: 'F1-H1', texto: 'Auditoría de costos operativos por línea (Panificados, Galletas, Cereales, Bebidas)', done: true },
+          { id: 'F1-H2', texto: 'Benchmarking financiero trimestral frente al sector de alimentos saludables', done: true },
+          { id: 'F1-H3', texto: 'Optimización de margen bruto en portafolio de panetones y cereales fortificados', done: false }
+        ]
+      },
+      {
+        id: 'F2',
+        tituloCorto: 'Crecimiento en ventas',
+        objetivo: 'Aumentar el crecimiento en ventas para elevar los ingresos brutos y consolidar la participación de mercado.',
+        nombre: 'Tasa de crecimiento en ventas',
+        actual: 5,
+        meta: 12,
+        min: -5,
+        max: 25,
+        step: 0.5,
+        unidad: '%',
+        frecuencia: 'Anual',
+        formula: '((Ventas actuales - Ventas previas) / Ventas previas) × 100%',
+        fuente: 'Sistema ERP / CRM',
+        responsable: 'Gerente Comercial',
+        iniciativa: 'Expansión de cobertura en canales tradicionales y modernos',
+        hitos: [
+          { id: 'F2-H1', texto: 'Mapeo de bodegas y mercados saludables en Lima y regiones clave', done: true },
+          { id: 'F2-H2', texto: 'Acuerdos de exhibición preferente en supermercados y canal moderno', done: false },
+          { id: 'F2-H3', texto: 'Despliegue de fuerza de ventas B2B para instituciones y colegios', done: false }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'cli',
+    nombre: 'Clientes',
+    corto: 'Clientes',
+    area: 'Gerencia Comercial, Ventas y Marketing',
+    color: '#0284C7',
+    badgeBg: 'bg-[#f0f9ff] text-[#0284C7] ring-1 ring-[#bae6fd]',
+    icon: 'M15 19.13a9.38 9.38 0 0 0 2.63.37 9.34 9.34 0 0 0 4.12-.95 4.13 4.13 0 0 0-7.53-2.49M15 19.13v-.01c0-1.11-.29-2.16-.79-3.07M15 19.13v.1A12.32 12.32 0 0 1 8.62 21c-2.33 0-4.51-.64-6.37-1.77v-.11a6.38 6.38 0 0 1 11.96-3.07M12 6.38a3.38 3.38 0 1 1-6.75 0 3.38 3.38 0 0 1 6.75 0Zm8.25 2.25a2.63 2.63 0 1 1-5.25 0 2.63 2.63 0 0 1 5.25 0Z',
+    indicadores: [
+      {
+        id: 'C1',
+        tituloCorto: 'Fidelización',
+        objetivo: 'Fidelizar a los clientes y puntos de venta para asegurar compras recurrentes y proteger nuestra cuota de mercado.',
+        nombre: 'Tasa de retención de clientes',
+        actual: 50,
+        meta: 70,
+        min: 0,
+        max: 100,
+        step: 1,
+        unidad: '%',
+        frecuencia: 'Semestral',
+        formula: '(Clientes activos recurrentes / Total clientes) × 100%',
+        fuente: 'Sistema CRM',
+        responsable: 'Jefe de Ventas',
+        iniciativa: 'Programa de fidelización y acuerdos por volumen con distribuidores',
+        hitos: [
+          { id: 'C1-H1', texto: 'Segmentación RFM de clientes mayoristas y bodegas recurrentes en CRM', done: true },
+          { id: 'C1-H2', texto: 'Programa de bonificación trimestral por cumplimiento de volumen', done: true },
+          { id: 'C1-H3', texto: 'Portal de reposición rápida y atención preferencial para distribuidores', done: false }
+        ]
+      },
+      {
+        id: 'C2',
+        tituloCorto: 'Satisfacción del cliente',
+        objetivo: 'Incrementar la satisfacción del cliente para demostrar la calidad, inocuidad y oportunidad de nuestros productos y entregas.',
+        nombre: 'Índice promedio de satisfacción',
+        actual: 80,
+        meta: 95,
+        min: 0,
+        max: 100,
+        step: 1,
+        unidad: 'pts',
+        frecuencia: 'Mensual',
+        formula: 'Promedio ponderado en encuesta de calidad y entrega (0-100)',
+        fuente: 'Encuestas / CRM',
+        responsable: 'Jefe de Servicio al Cliente',
+        iniciativa: 'Automatizar encuestas post-entrega y seguimiento de reclamos',
+        hitos: [
+          { id: 'C2-H1', texto: 'Integración de encuesta digital post-entrega vía WhatsApp / CRM', done: true },
+          { id: 'C2-H2', texto: 'Protocolo de resolución de reclamos de calidad en menos de 24 horas', done: true },
+          { id: 'C2-H3', texto: 'Tablero mensual de NPS y satisfacción por canal de distribución', done: false }
+        ]
+      },
+      {
+        id: 'C3',
+        tituloCorto: 'Fortalecimiento de marca',
+        objetivo: 'Fortalecer el posicionamiento de marca de Productos Unión para diferenciarnos frente a la competencia.',
+        nombre: 'Índice de recordación / Valor de marca',
+        actual: 0,
+        meta: 20,
+        min: 0,
+        max: 40,
+        step: 1,
+        unidad: '%',
+        isBaseX: true,
+        baseLabel: 'Base X',
+        frecuencia: 'Semestral',
+        formula: 'Variación porcentual en estudio de posicionamiento de marca',
+        fuente: 'Proveedor externo',
+        responsable: 'Gerente de Marketing',
+        iniciativa: 'Contratar estudio de marca y campaña de nutrición saludable',
+        hitos: [
+          { id: 'C3-H1', texto: 'Contratación de consultora externa para medición de Base X de marca', done: true },
+          { id: 'C3-H2', texto: 'Campaña omnicanal "Saludables por naturaleza" en medios digitales y PDV', done: false },
+          { id: 'C3-H3', texto: 'Alianzas con nutricionistas y activaciones escolares de alimentación sana', done: false }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'pro',
+    nombre: 'Procesos Internos',
+    corto: 'Procesos',
+    area: 'Operaciones, Planta, Logística e I+D',
+    color: '#4338CA',
+    badgeBg: 'bg-[#eef2ff] text-[#4338CA] ring-1 ring-[#c7d2fe]',
+    icon: 'M9.59 3.94c.09-.54.56-.94 1.11-.94h2.59c.55 0 1.02.4 1.11.94l.21 1.28c.06.37.31.68.65.87.08.04.15.09.22.13.33.2.74.26 1.1.12l1.22-.46a1.13 1.13 0 0 1 1.37.49l1.3 2.25c.27.47.16 1.07-.26 1.42l-1 .83c-.3.24-.44.62-.43 1v.26c0 .38.13.76.43 1l1 .83c.42.35.53.95.26 1.42l-1.3 2.25a1.13 1.13 0 0 1-1.37.49l-1.22-.46c-.36-.13-.77-.08-1.1.12l-.22.13c-.34.19-.59.5-.65.87l-.21 1.28c-.09.54-.56.94-1.11.94h-2.59c-.55 0-1.02-.4-1.11-.94l-.21-1.28a1.24 1.24 0 0 0-.65-.87l-.22-.13c-.33-.2-.73-.26-1.1-.12l-1.22.46a1.13 1.13 0 0 1-1.37-.49l-1.3-2.25a1.13 1.13 0 0 1 .26-1.42l1-.83c.3-.24.44-.62.43-1v-.26c0-.38-.13-.76-.43-1l-1-.83a1.13 1.13 0 0 1-.26-1.42l1.3-2.25a1.13 1.13 0 0 1 1.37-.49l1.22.46c.36.14.77.08 1.1-.12l.22-.13c.34-.19.59-.5.65-.87l.21-1.28ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+    indicadores: [
+      {
+        id: 'P1',
+        tituloCorto: 'Calidad operacional',
+        objetivo: 'Asegurar la calidad operacional y los estándares de manufactura para garantizar estabilidad de producto y cumplimiento en plazos de entrega.',
+        nombre: 'Índice de pedidos perfectos (OTIF)',
+        actual: 82,
+        meta: 95,
+        min: 50,
+        max: 100,
+        step: 1,
+        unidad: '%',
+        frecuencia: 'Mensual',
+        formula: '(Pedidos entregados a tiempo y sin defectos / Total pedidos) × 100%',
+        fuente: 'ERP / Control Calidad',
+        responsable: 'Jefe de Planta y Logística',
+        iniciativa: 'Implementar Sistema de Gestión de Calidad (ISO 9001 / HACCP) y optimizar rutas',
+        hitos: [
+          { id: 'P1-H1', texto: 'Auditoría interna de puntos críticos de control HACCP en líneas de horneo', done: true },
+          { id: 'P1-H2', texto: 'Certificación y estandarización ISO 9001 en planta y almacén central', done: true },
+          { id: 'P1-H3', texto: 'Ruteo dinámico de flota de despacho para entregas puntuales en ventana horaria', done: false }
+        ]
+      },
+      {
+        id: 'P2',
+        tituloCorto: 'Innovación y desarrollo',
+        objetivo: 'Impulsar la innovación y desarrollo de productos y empaques para atender nuevas tendencias nutricionales y optimizar costos operativos.',
+        nombre: 'N.° nuevos productos o mejoras de proceso',
+        actual: 1,
+        meta: 3,
+        min: 0,
+        max: 6,
+        step: 1,
+        unidad: 'proy.',
+        frecuencia: 'Trimestral',
+        formula: 'Conteo de lanzamientos o mejoras implementadas en el periodo',
+        fuente: 'Área I+D / Producción',
+        responsable: 'Jefe de Producción e I+D',
+        iniciativa: 'Programa anual de reformulación saludable y empaques ecoeficientes',
+        hitos: [
+          { id: 'P2-H1', texto: 'Lanzamiento de línea de galletas integrales libres de octógonos', done: true },
+          { id: 'P2-H2', texto: 'Desarrollo de empaque biodegradable de alta barrera para cereales y panificados', done: false },
+          { id: 'P2-H3', texto: 'Reformulación de bebidas naturales con granos andinos (quinua y kiwicha)', done: false }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'apr',
+    nombre: 'Aprendizaje y Crecimiento',
+    corto: 'Aprendizaje',
+    area: 'Gestión del Talento Humano / RR. HH.',
+    color: '#15803D',
+    badgeBg: 'bg-[#f0fdf4] text-[#15803D] ring-1 ring-[#bbf7d0]',
+    icon: 'M4.26 10.15a60.44 60.44 0 0 0-.49 6.35A48.63 48.63 0 0 1 12 20.9a48.63 48.63 0 0 1 8.23-4.41 60.46 60.46 0 0 0-.49-6.35m-15.48 0a50.64 50.64 0 0 0-2.66-.95A59.9 59.9 0 0 1 12 3.49a59.9 59.9 0 0 1 10.4 5.7c-.9.29-1.79.6-2.66.95m-15.48 0A50.7 50.7 0 0 1 12 13.49a50.7 50.7 0 0 1 7.74-3.34M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.68A55.38 55.38 0 0 1 12 8.44m-7.01 11.24A5.97 5.97 0 0 0 6.75 15.4v-1.5',
+    indicadores: [
+      {
+        id: 'A1',
+        tituloCorto: 'Incentivos y retribución',
+        objetivo: 'Implementar planes de incentivos y retribución por desempeño para motivar al personal y fomentar ideas de mejora comercial y operativa.',
+        nombre: '% personal cubierto por plan de incentivos',
+        actual: 40,
+        meta: 100,
+        min: 0,
+        max: 100,
+        step: 5,
+        unidad: '%',
+        frecuencia: 'Semestral',
+        formula: '(Colaboradores con esquema variable activo / Total personal) × 100%',
+        fuente: 'Sistema RR. HH.',
+        responsable: 'Gerente de RR. HH.',
+        iniciativa: 'Diseñar sistema de bonos por productividad en planta y metas de venta',
+        hitos: [
+          { id: 'A1-H1', texto: 'Diseño de matriz de bonos por eficiencia OEE e inocuidad en planta', done: true },
+          { id: 'A1-H2', texto: 'Implementación de comisiones escalonadas para fuerza de ventas regional', done: false },
+          { id: 'A1-H3', texto: 'Evaluación semestral de desempeño vinculada a incentivos variables al 100%', done: false }
+        ]
+      },
+      {
+        id: 'A2',
+        tituloCorto: 'Clima organizacional',
+        objetivo: 'Fortalecer el clima organizacional para reducir la rotación de personal y elevar el compromiso en planta y fuerza de ventas.',
+        nombre: 'Índice de clima laboral',
+        actual: 72,
+        meta: 85,
+        min: 0,
+        max: 100,
+        step: 1,
+        unidad: '%',
+        frecuencia: 'Semestral',
+        formula: 'Puntaje promedio de encuesta anual/semestral de clima interno',
+        fuente: 'Encuesta RR. HH.',
+        responsable: 'Jefe de RR. HH.',
+        iniciativa: 'Plan de bienestar laboral, reconocimiento y comunicación interna',
+        hitos: [
+          { id: 'A2-H1', texto: 'Aplicación de encuesta semestral de clima y compromiso organizacional', done: true },
+          { id: 'A2-H2', texto: 'Programa "Embajadores Saludables Unión" de reconocimiento mensual', done: true },
+          { id: 'A2-H3', texto: 'Mejora de ergonomía, pausas activas y comunicación interna en turnos de planta', done: false }
+        ]
+      },
+      {
+        id: 'A3',
+        tituloCorto: 'Capacitación',
+        objetivo: 'Ejecutar programas de capacitación técnica y comercial para desarrollar las competencias del equipo (saber hacer y saber pensar).',
+        nombre: 'Capacitaciones por empleado al año',
+        actual: 1,
+        meta: 3,
+        min: 0,
+        max: 5,
+        step: 0.5,
+        unidad: 'cursos',
+        frecuencia: 'Anual',
+        formula: 'Total de cursos aprobados / Total de colaboradores',
+        fuente: 'Registro RR. HH.',
+        responsable: 'Jefe de RR. HH.',
+        iniciativa: 'Formular plan estratégico de capacitación en BPM, ERP y ventas consultivas',
+        hitos: [
+          { id: 'A3-H1', texto: 'Curso obligatorio de Buenas Prácticas de Manufactura (BPM) e inocuidad', done: true },
+          { id: 'A3-H2', texto: 'Talleres de dominio de ERP/CRM para supervisores logísticos y comerciales', done: false },
+          { id: 'A3-H3', texto: 'Escuela de ventas consultivas y nutrición saludable para asesores comerciales', done: false }
+        ]
+      }
+    ]
+  }
+];
+
+/* =====================================================================
+   2. HORARIO OFICIAL DEL PERÚ (AMERICA/LIMA) Y ESTADO DE TURNO OPERATIVO
+   ===================================================================== */
+
+/**
+ * Obtiene fecha, hora exacta y hora numérica en zona horaria oficial de Perú (America/Lima, UTC-5).
+ */
+function getPeruDateTimeParts(dateObj = new Date()) {
+  const tz = 'America/Lima';
+  const fechaTexto = new Intl.DateTimeFormat('es-PE', {
+    timeZone: tz,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  }).format(dateObj);
+
+  const fechaCapitalizada = fechaTexto.charAt(0).toUpperCase() + fechaTexto.slice(1);
+
+  const horaTexto = new Intl.DateTimeFormat('es-PE', {
+    timeZone: tz,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  }).format(dateObj);
+
+  const fechaCorta = new Intl.DateTimeFormat('es-PE', {
+    timeZone: tz,
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  }).format(dateObj);
+
+  const hourStr = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz,
+    hour: 'numeric',
+    hour12: false
+  }).format(dateObj);
+
+  const hour24 = parseInt(hourStr, 10) % 24;
+
+  return {
+    fechaCapitalizada,
+    horaTexto,
+    fechaCorta,
+    stampCorto: `${fechaCorta} ${horaTexto} PET`,
+    hour24
+  };
+}
+
+/**
+ * Determina el Estado Operativo de Planta y Distribución en Perú según la hora local en Lima.
+ */
+function getPeruOperationalShift(hour24) {
+  if (hour24 >= 6 && hour24 <= 13) {
+    return {
+      label: 'Turno Mañana · Planta y Despacho Activo',
+      dotClass: 'bg-emerald-400 animate-pulse',
+      pillClass: 'bg-emerald-500/20 ring-emerald-400/40 text-emerald-100'
+    };
+  }
+  if (hour24 >= 14 && hour24 <= 21) {
+    return {
+      label: 'Turno Tarde · Producción y Canal Comercial',
+      dotClass: 'bg-amber-400 animate-pulse',
+      pillClass: 'bg-amber-500/20 ring-amber-400/40 text-amber-100'
+    };
+  }
+  return {
+    label: 'Turno Nocturno · Horneo y Logística Primaria',
+    dotClass: 'bg-indigo-300 animate-pulse',
+    pillClass: 'bg-indigo-400/20 ring-indigo-300/40 text-indigo-100'
+  };
+}
+
+/**
+ * Inicia y actualiza el reloj en vivo cada segundo.
+ */
+function startPeruLiveClock() {
+  const tick = () => {
+    const parts = getPeruDateTimeParts(new Date());
+    const shift = getPeruOperationalShift(parts.hour24);
+
+    const dateEl = document.getElementById('peruDate');
+    const clockEl = document.getElementById('peruClock');
+    const shiftLabelEl = document.getElementById('shiftLabel');
+    const shiftDotEl = document.getElementById('shiftDot');
+    const shiftPillEl = document.getElementById('shiftStatusPill');
+
+    if (dateEl) dateEl.textContent = parts.fechaCapitalizada;
+    if (clockEl) clockEl.textContent = `${parts.horaTexto} PET · UTC-5 · Lima, Perú`;
+    if (shiftLabelEl) shiftLabelEl.textContent = shift.label;
+    if (shiftDotEl) shiftDotEl.className = `h-2 w-2 rounded-full ${shift.dotClass}`;
+    if (shiftPillEl) {
+      shiftPillEl.className = `inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full ring-1 font-medium ${shift.pillClass}`;
+    }
+  };
+  tick();
+  setInterval(tick, 1000);
+}
+
+/* =====================================================================
+   3. GESTIÓN DE ESTADO, PERSISTENCIA LOCALSTORAGE Y AUDITORÍA EN VIVO
+   ===================================================================== */
+const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
+
+let state = loadState();
+let selectedRole = 'all';
+let selectedMapNode = null;
+let selectedStepIdx = 0;
+let barChartInstance = null;
+let radarChartInstance = null;
+let livePulseTimer = null;
+let toastTimer = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      const data = deepClone(DEFAULT_DATA);
+      data.forEach(p => {
+        p.indicadores.forEach(ind => {
+          if (saved.valores && typeof saved.valores[ind.id] === 'number' && isFinite(saved.valores[ind.id])) {
+            ind.actual = saved.valores[ind.id];
+          }
+          if (saved.hitos && Array.isArray(ind.hitos)) {
+            ind.hitos.forEach(h => {
+              if (typeof saved.hitos[h.id] === 'boolean') {
+                h.done = saved.hitos[h.id];
+              }
+            });
+          }
+        });
+      });
+      return {
+        data,
+        lastSyncPet: saved.lastSyncPet || 'Valores base iniciales',
+        auditLog: Array.isArray(saved.auditLog) ? saved.auditLog : []
+      };
+    }
+  } catch (e) {
+    console.warn('Error leyendo localStorage:', e);
+  }
+  return {
+    data: deepClone(DEFAULT_DATA),
+    lastSyncPet: 'Valores base iniciales',
+    auditLog: []
+  };
+}
+
+function saveState(updateStamp = true) {
+  if (updateStamp) {
+    state.lastSyncPet = getPeruDateTimeParts().stampCorto;
+  }
+  const valores = {};
+  const hitos = {};
+  state.data.forEach(p => {
+    p.indicadores.forEach(ind => {
+      valores[ind.id] = ind.actual;
+      (ind.hitos || []).forEach(h => {
+        hitos[h.id] = h.done;
+      });
+    });
+  });
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      valores,
+      hitos,
+      lastSyncPet: state.lastSyncPet,
+      auditLog: state.auditLog.slice(0, 60)
+    }));
+  } catch (e) {
+    console.warn('No se pudo persistir en localStorage:', e);
+  }
+
+  const syncEl = document.getElementById('lastSyncPet');
+  if (syncEl) syncEl.textContent = state.lastSyncPet;
+}
+
+/**
+ * Registra un evento en la Bitácora de Auditoría en Tiempo Real con sello horario de Lima, Perú.
+ */
+function addAuditEntry({ area, indicadorId, indicadorNombre, prevText, nextText, deltaText, source = 'Manual' }) {
+  const parts = getPeruDateTimeParts();
+  const entry = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    horaPet: parts.horaTexto,
+    fechaPet: parts.fechaCorta,
+    area,
+    indicadorId,
+    indicadorNombre,
+    prevText,
+    nextText,
+    deltaText,
+    source
+  };
+  state.auditLog.unshift(entry);
+  if (state.auditLog.length > 60) state.auditLog.length = 60;
+  saveState(true);
+  renderAuditLog();
+}
+
+/* =====================================================================
+   4. FUNCIONES DE CÁLCULO (CUMPLIMIENTO, SEMÁFORO, FORMATEO)
+   ===================================================================== */
+
+/**
+ * Calcula el porcentaje de cumplimiento (0 a 100+%) de un indicador.
+ * Para C3 (Base X → +20%), si actual = 0 devuelve 0% y se muestra como Base X; si actual > 0, (actual/20)*100%.
+ */
+function cumplimiento(ind) {
+  if (typeof ind.actual !== 'number' || typeof ind.meta !== 'number') return 0;
+  if (ind.meta === 0) return 100;
+  const pct = (ind.actual / ind.meta) * 100;
+  return Math.max(0, pct);
+}
+
+/**
+ * Devuelve estilo y etiqueta del semáforo oficial de Productos Unión:
+ * >= 90%: En meta (#15803D) | 60-89%: En riesgo (#D97706) | < 60%: Crítico (#D81E1E)
+ */
+function getSemaphore(pct, ind = null) {
+  if (ind && ind.isBaseX && ind.actual === 0) {
+    return {
+      label: 'Base X (0%)',
+      badgeClass: 'bg-sky-50 text-[#0284C7] ring-1 ring-sky-200',
+      dotClass: 'bg-[#0284C7]',
+      barClass: 'bg-[#0284C7]',
+      hex: '#0284C7'
+    };
+  }
+  if (pct >= 90) {
+    return {
+      label: 'En meta',
+      badgeClass: 'bg-[#f0fdf4] text-[#15803D] ring-1 ring-[#bbf7d0]',
+      dotClass: 'bg-[#15803D]',
+      barClass: 'bg-[#15803D]',
+      hex: '#15803D'
+    };
+  }
+  if (pct >= 60) {
+    return {
+      label: 'En riesgo',
+      badgeClass: 'bg-[#fffbeb] text-[#D97706] ring-1 ring-[#fde68a]',
+      dotClass: 'bg-[#D97706]',
+      barClass: 'bg-[#D97706]',
+      hex: '#D97706'
+    };
+  }
+  return {
+    label: 'Crítico',
+    badgeClass: 'bg-[#fef2f2] text-[#D81E1E] ring-1 ring-[#fecaca]',
+    dotClass: 'bg-[#D81E1E]',
+    barClass: 'bg-[#D81E1E]',
+    hex: '#D81E1E'
+  };
+}
+
+function formatNumberClean(val) {
+  return Number.isInteger(val) ? String(val) : val.toFixed(1);
+}
+
+function formatActualDisplay(ind) {
+  if (ind.isBaseX) {
+    const sign = ind.actual > 0 ? '+' : '';
+    return ind.actual === 0 ? 'Base X (+0%)' : `Base X (${sign}${formatNumberClean(ind.actual)}%)`;
+  }
+  const numStr = formatNumberClean(ind.actual);
+  if (!ind.unidad) return numStr;
+  return ind.unidad === '%' ? `${numStr}%` : `${numStr} ${ind.unidad}`;
+}
+
+function formatMetaDisplay(ind) {
+  if (ind.isBaseX) return '+20%';
+  const numStr = formatNumberClean(ind.meta);
+  if (!ind.unidad) return numStr;
+  return ind.unidad === '%' ? `${numStr}%` : `${numStr} ${ind.unidad}`;
+}
+
+function perspectiveCompliance(perspective) {
+  const vals = perspective.indicadores.map(ind => cumplimiento(ind));
+  if (!vals.length) return 0;
+  return vals.reduce((a, b) => a + b, 0) / vals.length;
+}
+
+function globalCompliance() {
+  const all = state.data.flatMap(p => p.indicadores);
+  return all.reduce((acc, ind) => acc + cumplimiento(ind), 0) / all.length;
+}
+
+function showToast(message, variant = 'info') {
+  const toast = document.getElementById('toast');
+  if (!toast) return;
+
+  const badgeColors = {
+    success: 'bg-[#15803D] border-emerald-400/30',
+    pulse: 'bg-[#162266] border-amber-400/40',
+    info: 'bg-[#162266] border-white/15'
+  };
+
+  toast.className = `toast fixed bottom-5 right-5 z-50 opacity-100 translate-y-0 pointer-events-none text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-elevated flex items-center gap-2.5 border ${badgeColors[variant] || badgeColors.info}`;
+  toast.innerHTML = `<span class="h-2 w-2 rounded-full bg-amber-300 shrink-0"></span><span>${message}</span>`;
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('opacity-100', 'translate-y-0');
+    toast.classList.add('opacity-0', 'translate-y-3');
+  }, 3000);
+}
+
+/* =====================================================================
+   5. MOTOR REACTIVO EN TIEMPO REAL (LIVE REACTIVE ENGINE)
+   ===================================================================== */
+
+/**
+ * Actualiza un indicador por ID y propaga instantáneamente los cambios a toda la UI.
+ */
+function updateIndicatorValue(indId, newValue, source = 'Edición en Vivo') {
+  const parsed = parseFloat(newValue);
+  if (!isFinite(parsed)) return;
+
+  for (const p of state.data) {
+    const ind = p.indicadores.find(item => item.id === indId);
+    if (ind) {
+      const clamped = Math.max(ind.min, Math.min(ind.max, parsed));
+      const rounded = Math.round(clamped * 10) / 10;
+      if (Math.abs(rounded - ind.actual) < 0.001) return;
+
+      const prevText = formatActualDisplay(ind);
+      const prevNum = ind.actual;
+      ind.actual = rounded;
+      const nextText = formatActualDisplay(ind);
+      const diff = Math.round((rounded - prevNum) * 10) / 10;
+      const deltaSign = diff > 0 ? '+' : '';
+      const deltaText = `${deltaSign}${formatNumberClean(diff)}${ind.unidad === '%' ? '%' : (ind.unidad ? ' ' + ind.unidad : '')}`;
+
+      addAuditEntry({
+        area: ind.responsable,
+        indicadorId: ind.id,
+        indicadorNombre: ind.nombre,
+        prevText,
+        nextText,
+        deltaText,
+        source
+      });
+
+      refreshAllViews(ind.id);
+      return;
+    }
+  }
+}
+
+/**
+ * Sincroniza todos los componentes visibles y en segundo plano sin recargar.
+ */
+function refreshAllViews(changedIndId = null) {
+  renderKpiRow();
+  renderPerspectiveCards();
+  updateChartsLive();
+  renderIndicatorTable();
+  syncFormsUI(changedIndId);
+  updateStrategicMapLive();
+  renderMatriz();
+  updateProcessesProgress();
+}
+
+/* =====================================================================
+   6. RENDERIZADO DE PESTAÑA 1: DASHBOARD CMI
+   ===================================================================== */
+
+function renderKpiRow() {
+  const container = document.getElementById('kpiRow');
+  if (!container) return;
+
+  const all = state.data.flatMap(p => p.indicadores);
+  const avg = globalCompliance();
+  const sem = getSemaphore(avg);
+
+  const enMeta = all.filter(i => cumplimiento(i) >= 90).length;
+  const enRiesgo = all.filter(i => {
+    const c = cumplimiento(i);
+    return c >= 60 && c < 90;
+  }).length;
+  const criticos = all.filter(i => cumplimiento(i) < 60).length;
+
+  container.innerHTML = `
+    <div class="bg-white rounded-2xl shadow-card p-5 border-t-4 border-[#162266]">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Índice Global CMI</span>
+        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${sem.badgeClass}">${sem.label}</span>
+      </div>
+      <p class="text-3xl font-extrabold text-[#162266] mt-2">${avg.toFixed(1)}%</p>
+      <p class="text-xs text-slate-500 mt-1">Promedio ponderado de ${all.length} indicadores estratégicos</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-card p-5 border-t-4 border-[#15803D]">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">En Meta (≥ 90%)</span>
+        <span class="h-2.5 w-2.5 rounded-full bg-[#15803D]"></span>
+      </div>
+      <p class="text-3xl font-extrabold text-[#15803D] mt-2">${enMeta} <span class="text-base font-semibold text-slate-400">/ ${all.length}</span></p>
+      <p class="text-xs text-slate-500 mt-1">Objetivos dentro del umbral óptimo de desempeño</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-card p-5 border-t-4 border-[#D97706]">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">En Riesgo (60–89%)</span>
+        <span class="h-2.5 w-2.5 rounded-full bg-[#D97706]"></span>
+      </div>
+      <p class="text-3xl font-extrabold text-[#D97706] mt-2">${enRiesgo} <span class="text-base font-semibold text-slate-400">/ ${all.length}</span></p>
+      <p class="text-xs text-slate-500 mt-1">Indicadores cercanos a meta con seguimiento preventivo</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-card p-5 border-t-4 border-[#D81E1E]">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Críticos (&lt; 60%)</span>
+        <span class="h-2.5 w-2.5 rounded-full bg-[#D81E1E]"></span>
+      </div>
+      <p class="text-3xl font-extrabold text-[#D81E1E] mt-2">${criticos} <span class="text-base font-semibold text-slate-400">/ ${all.length}</span></p>
+      <p class="text-xs text-slate-500 mt-1">Incluye C3 (Base X) y brechas prioritarias de acción</p>
+    </div>
+  `;
+}
+
+function renderPerspectiveCards() {
+  const container = document.getElementById('perspectiveCards');
+  if (!container) return;
+
+  const radius = 33;
+  const circumference = 2 * Math.PI * radius;
+
+  container.innerHTML = state.data.map(p => {
+    const avg = perspectiveCompliance(p);
+    const sem = getSemaphore(avg);
+    const clamped = Math.min(100, Math.max(0, avg));
+    const offset = circumference - (clamped / 100) * circumference;
+
+    return `
+      <div class="bg-white rounded-2xl shadow-card p-5 border border-slate-200/70 flex flex-col justify-between gap-3 hover:border-[#162266]/30 transition">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="h-8 w-8 rounded-xl grid place-items-center shrink-0" style="background-color:${p.color}15; color:${p.color}">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="${p.icon}"/>
+                </svg>
+              </span>
+              <h4 class="font-extrabold text-sm text-slate-900 truncate">${p.nombre}</h4>
+            </div>
+            <p class="text-xs text-slate-500 mt-1.5 truncate">${p.area}</p>
+            <div class="mt-2.5 flex items-center gap-2">
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${sem.badgeClass}">
+                <span class="h-1.5 w-1.5 rounded-full ${sem.dotClass}"></span>${sem.label}
+              </span>
+              <span class="text-[11px] text-slate-400">${p.indicadores.length} KPIs</span>
+            </div>
+          </div>
+
+          <div class="relative h-20 w-20 shrink-0 grid place-items-center">
+            <svg class="h-20 w-20 -rotate-90" viewBox="0 0 80 80">
+              <circle class="ring-track" cx="40" cy="40" r="${radius}" stroke-width="7" fill="none" />
+              <circle
+                class="ring-value"
+                cx="40"
+                cy="40"
+                r="${radius}"
+                stroke="${sem.hex}"
+                stroke-width="7"
+                stroke-linecap="round"
+                fill="none"
+                stroke-dasharray="${circumference.toFixed(2)}"
+                stroke-dashoffset="${offset.toFixed(2)}"
+              />
+            </svg>
+            <span class="absolute text-sm font-extrabold text-slate-900">${avg.toFixed(1)}%</span>
+          </div>
+        </div>
+
+        <button type="button" data-filter-persp="${p.id}" class="filter-persp-btn w-full py-1.5 rounded-lg text-xs font-bold text-[#162266] bg-[#F8FAFC] hover:bg-[#eef2ff] border border-slate-200/80 transition">
+          Filtrar en gráfico →
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('.filter-persp-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sel = document.getElementById('barPerspectiveFilter');
+      if (sel) {
+        sel.value = btn.dataset.filterPersp;
+        updateChartsLive();
+        sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  });
+}
+
+function initCharts() {
+  const filterSel = document.getElementById('barPerspectiveFilter');
+  const modeSel = document.getElementById('barModeSelect');
+  if (filterSel) {
+    filterSel.innerHTML = `<option value="all">Todas las perspectivas (10)</option>` +
+      state.data.map(p => `<option value="${p.id}">${p.nombre}</option>`).join('');
+    filterSel.addEventListener('change', updateChartsLive);
+  }
+  if (modeSel) {
+    modeSel.addEventListener('change', updateChartsLive);
+  }
+  updateChartsLive();
+}
+
+function updateChartsLive() {
+  renderBarChart();
+  renderRadarChart();
+}
+
+function renderBarChart() {
+  const canvas = document.getElementById('barChart');
+  if (!canvas) return;
+
+  const filterVal = document.getElementById('barPerspectiveFilter')?.value || 'all';
+  const modeVal = document.getElementById('barModeSelect')?.value || 'norm';
+  const subtitle = document.getElementById('barSubtitle');
+
+  if (subtitle) {
+    subtitle.textContent = modeVal === 'norm'
+      ? 'Valores normalizados: la meta planificada equivale a 100%.'
+      : 'Valores reales en la unidad propia de cada indicador (C3: % sobre Base X).';
+  }
+
+  const perspectives = filterVal === 'all' ? state.data : state.data.filter(p => p.id === filterVal);
+  const indicators = perspectives.flatMap(p => p.indicadores);
+
+  const labels = indicators.map(ind => `${ind.id} · ${ind.tituloCorto}`);
+  const actualData = indicators.map(ind => modeVal === 'norm' ? Number(cumplimiento(ind).toFixed(1)) : ind.actual);
+  const metaData = indicators.map(ind => modeVal === 'norm' ? 100 : ind.meta);
+  const actualColors = indicators.map(ind => getSemaphore(cumplimiento(ind), ind).hex);
+
+  if (barChartInstance) {
+    barChartInstance.data.labels = labels;
+    barChartInstance.data.datasets[0].label = modeVal === 'norm' ? 'Actual (% de meta)' : 'Valor Actual (Hoy)';
+    barChartInstance.data.datasets[0].data = actualData;
+    barChartInstance.data.datasets[0].backgroundColor = actualColors;
+    barChartInstance.data.datasets[1].label = modeVal === 'norm' ? 'Meta (100%)' : 'Meta Planificada';
+    barChartInstance.data.datasets[1].data = metaData;
+    barChartInstance.options.scales.y.suggestedMax = modeVal === 'norm' ? 110 : undefined;
+    barChartInstance.options.scales.y.ticks.callback = (val) => modeVal === 'norm' ? `${val}%` : val;
+    barChartInstance.update('active');
+    return;
+  }
+
+  barChartInstance = new Chart(canvas.getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Actual (% de meta)',
+          data: actualData,
+          backgroundColor: actualColors,
+          borderRadius: 6,
+          barPercentage: 0.72,
+          categoryPercentage: 0.76
+        },
+        {
+          label: 'Meta (100%)',
+          data: metaData,
+          backgroundColor: 'rgba(22, 34, 102, 0.14)',
+          borderColor: '#162266',
+          borderWidth: 1.5,
+          borderRadius: 6,
+          barPercentage: 0.72,
+          categoryPercentage: 0.76
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: { usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 12, weight: '700' }, color: '#1e293b' }
+        },
+        tooltip: {
+          backgroundColor: '#162266',
+          padding: 12,
+          titleFont: { family: 'Inter', size: 12, weight: '700' },
+          bodyFont: { family: 'Inter', size: 12 },
+          callbacks: {
+            title: (items) => {
+              const ind = indicators[items[0].dataIndex];
+              return `${ind.id} — ${ind.nombre}`;
+            },
+            label: (ctx) => {
+              const ind = indicators[ctx.dataIndex];
+              if (modeVal === 'norm') return `${ctx.dataset.label}: ${ctx.parsed.y}%`;
+              return `${ctx.dataset.label}: ${ctx.datasetIndex === 0 ? formatActualDisplay(ind) : formatMetaDisplay(ind)}`;
+            },
+            afterBody: (items) => {
+              const ind = indicators[items[0].dataIndex];
+              const pct = cumplimiento(ind).toFixed(1);
+              return `Cumplimiento: ${pct}% · ${getSemaphore(cumplimiento(ind), ind).label}`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { font: { family: 'Inter', size: 11, weight: '600' }, color: '#334155' }
+        },
+        y: {
+          beginAtZero: true,
+          suggestedMax: 110,
+          grid: { color: '#f1f5f9' },
+          ticks: {
+            font: { family: 'Inter', size: 11 },
+            color: '#64748b',
+            callback: (val) => `${val}%`
+          }
+        }
+      }
+    }
+  });
+}
+
+function renderRadarChart() {
+  const canvas = document.getElementById('radarChart');
+  if (!canvas) return;
+
+  const labels = state.data.map(p => p.corto);
+  const values = state.data.map(p => Number(perspectiveCompliance(p).toFixed(1)));
+  const metas = state.data.map(() => 100);
+
+  if (radarChartInstance) {
+    radarChartInstance.data.datasets[0].data = values;
+    radarChartInstance.update('active');
+    return;
+  }
+
+  radarChartInstance = new Chart(canvas.getContext('2d'), {
+    type: 'radar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Cumplimiento Actual (%)',
+          data: values,
+          backgroundColor: 'rgba(216, 30, 30, 0.16)',
+          borderColor: '#D81E1E',
+          borderWidth: 2.5,
+          pointBackgroundColor: '#162266',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2,
+          pointRadius: 4.5
+        },
+        {
+          label: 'Meta Estratégica (100%)',
+          data: metas,
+          backgroundColor: 'rgba(22, 34, 102, 0.06)',
+          borderColor: '#162266',
+          borderDash: [4, 4],
+          borderWidth: 1.5,
+          pointRadius: 2
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 11, weight: '700' }, color: '#1e293b' }
+        },
+        tooltip: {
+          backgroundColor: '#162266',
+          padding: 10,
+          callbacks: {
+            label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.r}%`
+          }
+        }
+      },
+      scales: {
+        r: {
+          beginAtZero: true,
+          suggestedMax: 100,
+          ticks: {
+            stepSize: 25,
+            backdropColor: 'transparent',
+            font: { family: 'Inter', size: 10 },
+            color: '#64748b',
+            callback: (v) => `${v}%`
+          },
+          grid: { color: '#e2e8f0' },
+          angleLines: { color: '#e2e8f0' },
+          pointLabels: {
+            font: { family: 'Inter', size: 12, weight: '800' },
+            color: '#162266'
+          }
+        }
+      }
+    }
+  });
+}
+
+function renderIndicatorTable() {
+  const container = document.getElementById('indicatorTable');
+  if (!container) return;
+
+  const rows = state.data.flatMap(p => p.indicadores.map(ind => ({ p, ind })));
+
+  container.innerHTML = rows.map(({ p, ind }) => {
+    const pct = cumplimiento(ind);
+    const sem = getSemaphore(pct, ind);
+    const barWidth = Math.min(100, Math.max(0, pct));
+
+    return `
+      <div class="px-5 py-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 hover:bg-[#F8FAFC] transition">
+        <div class="flex items-start gap-3 xl:w-5/12">
+          <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg text-white shrink-0 mt-0.5" style="background-color:${p.color}">
+            ${ind.id}
+          </span>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="font-bold text-sm text-slate-900">${ind.nombre}</p>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${ind.frecuencia}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">${p.nombre} · <strong class="text-slate-700">${ind.responsable}</strong></p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-4 xl:w-7/12 justify-between">
+          <!-- Ajuste rápido - / input / + en vivo -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-step-ind="${ind.id}" data-dir="-1" aria-label="Disminuir ${ind.id}"
+              class="quick-step-btn h-8 w-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-extrabold text-slate-700 transition">−</button>
+            <div class="text-center min-w-[92px] px-2 py-1 rounded-lg bg-[#F8FAFC] border border-slate-200">
+              <span class="block text-[9px] font-bold uppercase text-slate-400 leading-none">Hoy</span>
+              <span class="text-xs sm:text-sm font-extrabold text-[#162266]">${formatActualDisplay(ind)}</span>
+            </div>
+            <button type="button" data-step-ind="${ind.id}" data-dir="1" aria-label="Aumentar ${ind.id}"
+              class="quick-step-btn h-8 w-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-extrabold text-slate-700 transition">+</button>
+            <div class="text-center min-w-[68px] pl-1">
+              <span class="block text-[9px] font-bold uppercase text-slate-400 leading-none">Meta</span>
+              <span class="text-xs font-bold text-slate-600">${formatMetaDisplay(ind)}</span>
+            </div>
+          </div>
+
+          <!-- Barra de cumplimiento -->
+          <div class="flex-1 min-w-[130px] max-w-[220px]">
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-slate-500">Cumplimiento</span>
+              <span class="text-slate-900">${pct.toFixed(1)}%</span>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+              <div class="progress-fill h-full rounded-full ${sem.barClass}" style="width:${barWidth}%"></div>
+            </div>
+          </div>
+
+          <!-- Semáforo + Ficha Técnica -->
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full ${sem.badgeClass}">
+              <span class="h-2 w-2 rounded-full ${sem.dotClass}"></span>
+              <span>${sem.label}</span>
+            </span>
+            <button type="button" data-modal-ind="${ind.id}" class="open-modal-btn px-2.5 py-1 rounded-lg text-xs font-bold text-[#162266] bg-[#eef2ff] hover:bg-[#e0e7ff] transition">
+              Ficha
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('.quick-step-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.stepInd;
+      const dir = parseInt(btn.dataset.dir, 10);
+      for (const p of state.data) {
+        const ind = p.indicadores.find(i => i.id === id);
+        if (ind) {
+          updateIndicatorValue(id, ind.actual + dir * ind.step, 'Ajuste Rápido Dashboard');
+          break;
+        }
+      }
+    });
+  });
+
+  container.querySelectorAll('.open-modal-btn').forEach(btn => {
+    btn.addEventListener('click', () => openIndicatorModal(btn.dataset.modalInd));
+  });
+}
+
+/* =====================================================================
+   7. SIMULADOR DE EFECTO CASCADA (WHAT-IF: H1 → H2 → H3)
+   ===================================================================== */
+let simProjectedValues = {};
+
+function initSimulator() {
+  syncSimulatorWithCurrent();
+
+  ['A1', 'A2', 'A3', 'P1', 'P2'].forEach(id => {
+    const slider = document.getElementById(`simSlider${id}`);
+    if (slider) {
+      slider.addEventListener('input', runCascadeSimulation);
+    }
+  });
+
+  document.getElementById('btnResetSim')?.addEventListener('click', () => {
+    syncSimulatorWithCurrent();
+    showToast('Simulador sincronizado con valores actuales del CMI', 'info');
+  });
+
+  document.getElementById('btnApplySim')?.addEventListener('click', () => {
+    const idsToApply = ['A1', 'A2', 'A3', 'P1', 'P2', 'C1', 'C2', 'C3', 'F2', 'F1'];
+    idsToApply.forEach(id => {
+      if (typeof simProjectedValues[id] === 'number') {
+        for (const p of state.data) {
+          const ind = p.indicadores.find(i => i.id === id);
+          if (ind) {
+            ind.actual = simProjectedValues[id];
+            break;
+          }
+        }
+      }
+    });
+
+    addAuditEntry({
+      area: 'Dirección Estratégica · Simulador Cascada',
+      indicadorId: 'CMI-ALL',
+      indicadorNombre: 'Proyección Integral Efecto Cascada (H1→H2→H3)',
+      prevText: 'Estado previo',
+      nextText: `Global ${globalCompliance().toFixed(1)}%`,
+      deltaText: 'Simulación aplicada',
+      source: 'Simulador What-If'
+    });
+
+    refreshAllViews();
+    showToast('Proyección del Efecto Cascada aplicada al CMI en tiempo real', 'success');
+  });
+}
+
+function getIndicatorById(id) {
+  for (const p of state.data) {
+    const found = p.indicadores.find(i => i.id === id);
+    if (found) return found;
+  }
+  return null;
+}
+
+function syncSimulatorWithCurrent() {
+  ['A1', 'A2', 'A3', 'P1', 'P2'].forEach(id => {
+    const ind = getIndicatorById(id);
+    const slider = document.getElementById(`simSlider${id}`);
+    if (ind && slider) {
+      slider.value = ind.actual;
+    }
+  });
+  runCascadeSimulation();
+}
+
+function runCascadeSimulation() {
+  const baseA1 = getIndicatorById('A1').actual;
+  const baseA2 = getIndicatorById('A2').actual;
+  const baseA3 = getIndicatorById('A3').actual;
+  const baseP1 = getIndicatorById('P1').actual;
+  const baseP2 = getIndicatorById('P2').actual;
+
+  const baseC1 = getIndicatorById('C1').actual;
+  const baseC2 = getIndicatorById('C2').actual;
+  const baseC3 = getIndicatorById('C3').actual;
+  const baseF2 = getIndicatorById('F2').actual;
+  const baseF1 = getIndicatorById('F1').actual;
+
+  const simA1 = parseFloat(document.getElementById('simSliderA1').value);
+  const simA2 = parseFloat(document.getElementById('simSliderA2').value);
+  const simA3 = parseFloat(document.getElementById('simSliderA3').value);
+  const simP1 = parseFloat(document.getElementById('simSliderP1').value);
+  const simP2 = parseFloat(document.getElementById('simSliderP2').value);
+
+  document.getElementById('simValA1').textContent = `${formatNumberClean(simA1)}%`;
+  document.getElementById('simValA2').textContent = `${formatNumberClean(simA2)}%`;
+  document.getElementById('simValA3').textContent = `${formatNumberClean(simA3)} cursos`;
+  document.getElementById('simValP1').textContent = `${formatNumberClean(simP1)}%`;
+  document.getElementById('simValP2').textContent = `${formatNumberClean(simP2)} proy.`;
+
+  // Efecto cascada H1 (Aprendizaje -> Procesos) + ajuste manual de Procesos
+  const deltaAprNorm = ((simA1 - baseA1) / 60 + (simA2 - baseA2) / 13 + (simA3 - baseA3) / 2) / 3;
+  const effP1 = Math.min(100, Math.max(50, simP1 + deltaAprNorm * 4));
+  const effP2 = Math.min(6, Math.max(0, simP2 + deltaAprNorm * 0.6));
+
+  // Efecto cascada H2 (Procesos -> Clientes)
+  const deltaP1Norm = (effP1 - baseP1) / 13; // 82 -> 95 es +13
+  const deltaP2Norm = (effP2 - baseP2) / 2;  // 1 -> 3 es +2
+
+  const projC1 = Math.round(Math.min(100, Math.max(0, baseC1 + deltaP1Norm * 14 + deltaP2Norm * 6)) * 10) / 10;
+  const projC2 = Math.round(Math.min(100, Math.max(0, baseC2 + deltaP1Norm * 11 + deltaP2Norm * 4)) * 10) / 10;
+  const projC3 = Math.round(Math.min(40, Math.max(0, baseC3 + deltaP2Norm * 14 + deltaP1Norm * 6)) * 10) / 10;
+
+  // Efecto cascada H3 (Clientes -> Finanzas)
+  const deltaCliNorm = ((projC1 - baseC1) / 20 + (projC2 - baseC2) / 15 + (projC3 - baseC3) / 20) / 3;
+  const projF2 = Math.round(Math.min(25, Math.max(-5, baseF2 + deltaCliNorm * 7)) * 10) / 10;
+  const projF1 = Math.round(Math.min(20, Math.max(0, baseF1 + deltaCliNorm * 4)) * 10) / 10;
+
+  simProjectedValues = {
+    A1: simA1, A2: simA2, A3: simA3,
+    P1: Math.round(effP1 * 10) / 10,
+    P2: Math.round(effP2 * 10) / 10,
+    C1: projC1, C2: projC2, C3: projC3,
+    F2: projF2, F1: projF1
+  };
+
+  document.getElementById('simProjC1').textContent = `${projC1.toFixed(1)}%`;
+  document.getElementById('simProjC2').textContent = `${projC2.toFixed(1)} pts`;
+  document.getElementById('simProjC3').textContent = `+${projC3.toFixed(1)}%`;
+  document.getElementById('simProjF2').textContent = `${projF2.toFixed(1)}%`;
+  document.getElementById('simProjF1').textContent = `${projF1.toFixed(1)}%`;
+
+  // Calcular índice global proyectado
+  const allIds = ['F1', 'F2', 'C1', 'C2', 'C3', 'P1', 'P2', 'A1', 'A2', 'A3'];
+  const projGlobal = allIds.reduce((sum, id) => {
+    const ind = getIndicatorById(id);
+    return sum + Math.max(0, (simProjectedValues[id] / ind.meta) * 100);
+  }, 0) / allIds.length;
+
+  document.getElementById('simGlobalBadge').textContent = `CMI Proy: ${projGlobal.toFixed(1)}%`;
+}
+
+/* =====================================================================
+   8. RENDERIZADO DE PESTAÑA 2: GESTIÓN Y REGISTRO EN VIVO POR ROL + BITÁCORA
+   ===================================================================== */
+
+function initRoleSelect() {
+  const select = document.getElementById('roleSelect');
+  if (!select) return;
+
+  const roles = [
+    { value: 'all', label: 'Dirección Estratégica · Acceso Total' },
+    ...state.data.map(p => ({ value: p.id, label: p.area }))
+  ];
+
+  select.innerHTML = roles.map(r => `<option value="${r.value}">${r.label}</option>`).join('');
+  select.value = selectedRole;
+
+  select.addEventListener('change', (e) => {
+    selectedRole = e.target.value;
+    const hint = document.getElementById('roleHint');
+    if (hint) {
+      hint.textContent = selectedRole === 'all'
+        ? 'Acceso global habilitado para todas las perspectivas.'
+        : 'Solo se habilita la edición en vivo de la perspectiva asignada a este rol.';
+    }
+    renderForms();
+  });
+}
+
+function renderForms() {
+  const container = document.getElementById('formsContainer');
+  if (!container) return;
+
+  container.innerHTML = state.data.map(p => {
+    const editable = selectedRole === 'all' || selectedRole === p.id;
+    const lockBadge = editable
+      ? `<span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-[#f0fdf4] text-[#15803D] ring-1 ring-[#bbf7d0]">
+           <span class="h-1.5 w-1.5 rounded-full bg-[#15803D] animate-pulse"></span>Edición en vivo activa
+         </span>`
+      : `<span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 ring-1 ring-slate-200">
+           Solo lectura
+         </span>`;
+
+    const cardsHtml = p.indicadores.map(ind => {
+      const pct = cumplimiento(ind);
+      const sem = getSemaphore(pct, ind);
+
+      return `
+        <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3 ${editable ? 'hover:border-[#162266]/40' : 'opacity-75 bg-slate-50'} transition">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-md text-white" style="background-color:${p.color}">${ind.id}</span>
+              <h4 class="font-extrabold text-sm text-slate-900">${ind.nombre}</h4>
+            </div>
+            <span id="form-badge-${ind.id}" class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full ${sem.badgeClass}">
+              <span class="h-1.5 w-1.5 rounded-full ${sem.dotClass}"></span>
+              <span>${pct.toFixed(1)}% · ${sem.label}</span>
+            </span>
+          </div>
+
+          <p class="text-xs text-slate-600 leading-relaxed">${ind.objetivo}</p>
+
+          <div class="grid gap-1 text-[11px] text-slate-500 bg-[#F8FAFC] p-2.5 rounded-lg border border-slate-100">
+            <div><strong class="text-slate-700">Fórmula:</strong> ${ind.formula}</div>
+            <div class="flex flex-wrap gap-x-4 gap-y-0.5">
+              <span><strong class="text-slate-700">Fuente:</strong> ${ind.fuente}</span>
+              <span><strong class="text-slate-700">Frecuencia:</strong> ${ind.frecuencia}</span>
+              <span><strong class="text-slate-700">Responsable:</strong> ${ind.responsable}</span>
+            </div>
+            <div><strong class="text-[#162266]">Iniciativa:</strong> ${ind.iniciativa}</div>
+          </div>
+
+          <!-- Slider + Input numérico + Botones rápidos -->
+          <div class="pt-1 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <label for="form-num-${ind.id}" class="font-bold text-[#162266]">
+                ${ind.isBaseX ? 'Variación medida sobre Base X (Meta: +20%)' : `Valor Actual (${ind.unidad || 'unid.'})`}
+              </label>
+              <span class="text-slate-500 font-semibold">Meta: <strong class="text-slate-800">${formatMetaDisplay(ind)}</strong></span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <input
+                id="form-range-${ind.id}"
+                data-live-ind="${ind.id}"
+                type="range"
+                min="${ind.min}"
+                max="${ind.max}"
+                step="${ind.step}"
+                value="${ind.actual}"
+                ${editable ? '' : 'disabled'}
+                class="live-range union-slider flex-1"
+              />
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-form-step="${ind.id}" data-dir="-1" ${editable ? '' : 'disabled'}
+                  class="form-step-btn h-8 w-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-extrabold text-slate-700">−</button>
+                <input
+                  id="form-num-${ind.id}"
+                  data-live-ind="${ind.id}"
+                  type="number"
+                  min="${ind.min}"
+                  max="${ind.max}"
+                  step="${ind.step}"
+                  value="${ind.actual}"
+                  ${editable ? '' : 'disabled'}
+                  class="live-num w-20 text-center rounded-lg border border-slate-300 bg-white py-1.5 text-sm font-extrabold text-[#162266] focus:outline-none focus:ring-2 focus:ring-[#162266] disabled:bg-slate-100"
+                />
+                <button type="button" data-form-step="${ind.id}" data-dir="1" ${editable ? '' : 'disabled'}
+                  class="form-step-btn h-8 w-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-extrabold text-slate-700">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <article class="bg-white rounded-2xl shadow-card overflow-hidden border border-slate-200/80">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2" style="border-top: 4px solid ${p.color}">
+          <div class="flex items-center gap-3">
+            <div class="h-10 w-10 rounded-xl grid place-items-center shrink-0" style="background-color:${p.color}15; color:${p.color}">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="${p.icon}"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-extrabold text-slate-900">${p.nombre}</h3>
+              <p class="text-xs text-slate-500">${p.area}</p>
+            </div>
+          </div>
+          ${lockBadge}
+        </div>
+        <div class="p-4 sm:p-5 space-y-4">
+          ${cardsHtml}
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  // Eventos de slider y número en tiempo real
+  container.querySelectorAll('.live-range, .live-num').forEach(el => {
+    el.addEventListener('input', (e) => {
+      const id = e.target.dataset.liveInd;
+      if (e.target.value === '') return;
+      updateIndicatorValue(id, e.target.value, 'Registro por Área');
+    });
+  });
+
+  container.querySelectorAll('.form-step-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.formStep;
+      const dir = parseInt(btn.dataset.dir, 10);
+      const ind = getIndicatorById(id);
+      if (ind) {
+        updateIndicatorValue(id, ind.actual + dir * ind.step, 'Registro por Área');
+      }
+    });
+  });
+}
+
+function syncFormsUI(changedIndId = null) {
+  const targets = changedIndId ? [getIndicatorById(changedIndId)].filter(Boolean) : state.data.flatMap(p => p.indicadores);
+  targets.forEach(ind => {
+    const rangeEl = document.getElementById(`form-range-${ind.id}`);
+    const numEl = document.getElementById(`form-num-${ind.id}`);
+    const badgeEl = document.getElementById(`form-badge-${ind.id}`);
+    if (rangeEl) rangeEl.value = ind.actual;
+    if (numEl && document.activeElement !== numEl) numEl.value = ind.actual;
+    if (badgeEl) {
+      const pct = cumplimiento(ind);
+      const sem = getSemaphore(pct, ind);
+      badgeEl.className = `inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full ${sem.badgeClass}`;
+      badgeEl.innerHTML = `<span class="h-1.5 w-1.5 rounded-full ${sem.dotClass}"></span><span>${pct.toFixed(1)}% · ${sem.label}</span>`;
+    }
+  });
+}
+
+function renderAuditLog() {
+  const list = document.getElementById('auditLogList');
+  const countBadge = document.getElementById('auditBadgeCount');
+  if (countBadge) countBadge.textContent = state.auditLog.length;
+  if (!list) return;
+
+  if (state.auditLog.length === 0) {
+    list.innerHTML = `
+      <div class="p-6 text-center text-xs text-slate-500">
+        Aún no se han registrado modificaciones en esta sesión. Modifica cualquier indicador, activa el <strong>Modo Pulso ERP/CRM</strong> o marca un hito de proceso para auditarlo con hora oficial del Perú.
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = state.auditLog.map(item => `
+    <div class="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-[#F8FAFC] transition">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-mono font-bold text-[#162266] bg-[#eef2ff] px-2 py-0.5 rounded">
+          ${item.fechaPet} · ${item.horaPet} PET
+        </span>
+        <span class="font-extrabold px-2 py-0.5 rounded bg-slate-800 text-white">${item.indicadorId}</span>
+        <span class="font-bold text-slate-800">${item.indicadorNombre}</span>
+        <span class="text-slate-500">(${item.area})</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="text-slate-400 line-through">${item.prevText}</span>
+        <span class="text-slate-400">→</span>
+        <strong class="text-[#162266]">${item.nextText}</strong>
+        <span class="font-bold px-2 py-0.5 rounded-full bg-[#f0fdf4] text-[#15803D] ring-1 ring-[#bbf7d0]">${item.deltaText}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* =====================================================================
+   9. MODO PULSO ERP/CRM EN VIVO (TELEMETRÍA PERIÓDICA CON HORA PET)
+   ===================================================================== */
+function initLivePulse() {
+  const toggle = document.getElementById('livePulseToggle');
+  const statusText = document.getElementById('pulseStatusText');
+  if (!toggle) return;
+
+  const telemetryPool = [
+    { id: 'P1', delta: 1, msg: 'WMS Logística: lote entregado a tiempo (OTIF +1%)' },
+    { id: 'C2', delta: 1, msg: 'CRM Postventa: encuesta de calidad supermercado (+1 pt)' },
+    { id: 'C1', delta: 1, msg: 'CRM Comercial: renovación de contrato distribuidor (+1%)' },
+    { id: 'A2', delta: 1, msg: 'RR.HH. Planta: encuesta de pulso de clima laboral (+1%)' },
+    { id: 'F1', delta: 0.5, msg: 'ERP Finanzas: optimización de margen en línea saludable (+0.5%)' },
+    { id: 'F2', delta: 0.5, msg: 'ERP Comercial: incremento interanual en canal moderno (+0.5%)' },
+    { id: 'C3', delta: 2, msg: 'Estudio Marca: recordación campaña Saludables por naturaleza (+2%)' }
+  ];
+
+  toggle.addEventListener('change', (e) => {
+    if (e.target.checked) {
+      if (statusText) statusText.textContent = 'Activo · Cada 5s (PET)';
+      showToast('Modo Pulso ERP/CRM activado · Recibiendo telemetría en vivo', 'pulse');
+      livePulseTimer = setInterval(() => {
+        const sample = telemetryPool[Math.floor(Math.random() * telemetryPool.length)];
+        const ind = getIndicatorById(sample.id);
+        if (ind) {
+          const nextVal = ind.actual >= ind.meta ? ind.actual : Math.min(ind.meta, ind.actual + sample.delta);
+          if (nextVal !== ind.actual) {
+            updateIndicatorValue(ind.id, nextVal, 'Pulso ERP/CRM Vivo');
+            showToast(`${sample.msg} · ${getPeruDateTimeParts().horaTexto} PET`, 'pulse');
+          }
+        }
+      }, 5000);
+    } else {
+      clearInterval(livePulseTimer);
+      livePulseTimer = null;
+      if (statusText) statusText.textContent = 'Telemetría en espera';
+      showToast('Modo Pulso ERP/CRM pausado', 'info');
+    }
+  });
+}
+
+/* =====================================================================
+   10. PESTAÑA 3: PROCESOS E INICIATIVAS ESTRATÉGICAS (CHECKLIST INTERACTIVO)
+   ===================================================================== */
+function initProcessesView() {
+  const filter = document.getElementById('initPerspectiveFilter');
+  if (filter) {
+    filter.addEventListener('change', renderInitiativesGrid);
+  }
+  renderInitiativesGrid();
+  updateProcessesProgress();
+}
+
+function renderInitiativesGrid() {
+  const container = document.getElementById('initiativesGrid');
+  if (!container) return;
+
+  const filterVal = document.getElementById('initPerspectiveFilter')?.value || 'all';
+  const perspectives = filterVal === 'all' ? state.data : state.data.filter(p => p.id === filterVal);
+
+  const items = perspectives.flatMap(p => p.indicadores.map(ind => ({ p, ind })));
+
+  container.innerHTML = items.map(({ p, ind }) => {
+    const totalHitos = ind.hitos.length;
+    const doneHitos = ind.hitos.filter(h => h.done).length;
+    const execPct = Math.round((doneHitos / totalHitos) * 100);
+
+    const hitosHtml = ind.hitos.map(h => `
+      <label class="flex items-start gap-2.5 p-2.5 rounded-xl border transition cursor-pointer ${
+        h.done ? 'bg-[#f0fdf4]/70 border-[#bbf7d0]' : 'bg-[#F8FAFC] border-slate-200/80 hover:border-slate-300'
+      }">
+        <input
+          type="checkbox"
+          data-hito-id="${h.id}"
+          data-ind-id="${ind.id}"
+          ${h.done ? 'checked' : ''}
+          class="hito-checkbox mt-0.5 h-4 w-4 rounded border-slate-300 text-[#15803D] focus:ring-[#15803D]"
+        />
+        <span class="text-xs leading-relaxed ${h.done ? 'text-slate-800 font-semibold' : 'text-slate-600'}">
+          ${h.texto}
+        </span>
+      </label>
+    `).join('');
+
+    return `
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-xs">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-md text-white" style="background-color:${p.color}">${ind.id}</span>
+              <span class="text-xs font-bold text-slate-500">${p.corto} · ${ind.responsable}</span>
+            </div>
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${execPct === 100 ? 'bg-[#f0fdf4] text-[#15803D]' : 'bg-[#eef2ff] text-[#162266]'}">
+              ${execPct}% ejecutado
+            </span>
+          </div>
+
+          <h4 class="font-extrabold text-sm text-[#162266] mt-2">${ind.iniciativa}</h4>
+
+          <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden mt-2.5">
+            <div class="progress-fill h-full rounded-full" style="width:${execPct}%; background-color:${p.color}"></div>
+          </div>
+
+          <div class="mt-3.5 space-y-2">
+            ${hitosHtml}
+          </div>
+        </div>
+
+        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span>Indicador impactado: <strong class="text-slate-800">${ind.nombre}</strong></span>
+          <span>Meta: <strong class="text-[#162266]">${formatMetaDisplay(ind)}</strong></span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('.hito-checkbox').forEach(cb => {
+    cb.addEventListener('change', (e) => {
+      const indId = e.target.dataset.indId;
+      const hitoId = e.target.dataset.hitoId;
+      const ind = getIndicatorById(indId);
+      if (!ind) return;
+
+      const hito = ind.hitos.find(h => h.id === hitoId);
+      if (!hito) return;
+
+      hito.done = e.target.checked;
+      const doneCount = ind.hitos.filter(h => h.done).length;
+      const pct = Math.round((doneCount / ind.hitos.length) * 100);
+
+      addAuditEntry({
+        area: ind.responsable,
+        indicadorId: ind.id,
+        indicadorNombre: `Iniciativa ${ind.id}: ${hito.texto.slice(0, 42)}…`,
+        prevText: hito.done ? 'Pendiente' : 'Completado',
+        nextText: hito.done ? 'Completado' : 'Pendiente',
+        deltaText: `Iniciativa ${pct}%`,
+        source: 'Gestor de Procesos'
+      });
+
+      renderInitiativesGrid();
+      updateProcessesProgress();
+      showToast(`Hito de iniciativa ${ind.id} actualizado (${pct}% ejecución)`, 'success');
+    });
+  });
+}
+
+function updateProcessesProgress() {
+  const calcMacroPct = (perspIds) => {
+    const hitos = state.data
+      .filter(p => perspIds.includes(p.id))
+      .flatMap(p => p.indicadores)
+      .flatMap(ind => ind.hitos || []);
+    if (!hitos.length) return 0;
+    return Math.round((hitos.filter(h => h.done).length / hitos.length) * 100);
+  };
+
+  const m1 = calcMacroPct(['fin']);
+  const m2 = calcMacroPct(['pro', 'cli']);
+  const m3 = calcMacroPct(['apr']);
+  const global = calcMacroPct(['fin', 'cli', 'pro', 'apr']);
+
+  const setTxt = (id, txt) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  };
+
+  setTxt('macroPct1', `${m1}%`);
+  setTxt('macroPct2', `${m2}%`);
+  setTxt('macroPct3', `${m3}%`);
+  setTxt('globalInitiativesPct', `${global}%`);
+  setTxt('bannerInitProgress', `${global}% completado`);
+}
+
+/* =====================================================================
+   11. PESTAÑA 4: MAPA ESTRATÉGICO INTERACTIVO (NODOS + CONECTORES SVG)
+   ===================================================================== */
+
+// Aristas causales exactas del Paso 4 de Productos Unión:
+// A1 -> A2 <- A3; A1,A2,A3 -> P1,P2; P1 -> C1,C2; P2 -> C2,C3; C2 -> C1; C1,C2 -> F2; C3,F2 -> F1
+const CAUSAL_EDGES = [
+  ['A1', 'A2'],
+  ['A3', 'A2'],
+  ['A1', 'P1'],
+  ['A2', 'P1'],
+  ['A2', 'P2'],
+  ['A3', 'P2'],
+  ['P1', 'C1'],
+  ['P1', 'C2'],
+  ['P2', 'C2'],
+  ['P2', 'C3'],
+  ['C2', 'C1'],
+  ['C1', 'F2'],
+  ['C2', 'F2'],
+  ['C3', 'F1'],
+  ['F2', 'F1']
+];
+
+function initStrategicMap() {
+  document.querySelectorAll('.map-node').forEach(node => {
+    node.addEventListener('click', () => {
+      const id = node.dataset.nodeId;
+      selectedMapNode = selectedMapNode === id ? null : id;
+      updateStrategicMapLive();
+    });
+  });
+
+  document.getElementById('btnClearMapSelection')?.addEventListener('click', () => {
+    selectedMapNode = null;
+    updateStrategicMapLive();
+  });
+
+  const wrapper = document.getElementById('strategicMapWrapper');
+  if (wrapper && typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => drawStrategicMapArrows());
+    ro.observe(wrapper);
+  }
+  window.addEventListener('resize', drawStrategicMapArrows);
+
+  updateStrategicMapLive();
+}
+
+/**
+ * Encuentra todos los ancestros (inductores) y descendientes (resultados) de un nodo dado.
+ */
+function getCausalChain(targetId) {
+  const drivers = new Set();
+  const outcomes = new Set();
+
+  const walkUp = (curr) => {
+    CAUSAL_EDGES.forEach(([from, to]) => {
+      if (from === curr && !outcomes.has(to)) {
+        outcomes.add(to);
+        walkUp(to);
+      }
+    });
+  };
+
+  const walkDown = (curr) => {
+    CAUSAL_EDGES.forEach(([from, to]) => {
+      if (to === curr && !drivers.has(from)) {
+        drivers.add(from);
+        walkDown(from);
+      }
+    });
+  };
+
+  walkUp(targetId);
+  walkDown(targetId);
+  return { drivers, outcomes };
+}
+
+function updateStrategicMapLive() {
+  // Actualizar porcentajes por perspectiva y por nodo
+  state.data.forEach(p => {
+    const pBadge = document.getElementById(`mapPerspPct-${p.id}`);
+    if (pBadge) pBadge.textContent = `${perspectiveCompliance(p).toFixed(1)}%`;
+
+    p.indicadores.forEach(ind => {
+      const el = document.querySelector(`.map-node[data-node-id="${ind.id}"]`);
+      if (!el) return;
+      const pct = cumplimiento(ind);
+      const sem = getSemaphore(pct, ind);
+
+      const pctSpan = el.querySelector('.node-pct');
+      const actSpan = el.querySelector('.node-actual');
+      if (pctSpan) {
+        pctSpan.className = `node-pct text-xs font-extrabold px-2 py-0.5 rounded-md ${sem.badgeClass}`;
+        pctSpan.textContent = ind.isBaseX && ind.actual === 0 ? 'Base X' : `${pct.toFixed(1)}%`;
+      }
+      if (actSpan) {
+        actSpan.textContent = formatActualDisplay(ind);
+      }
+    });
+  });
+
+  // Aplicar resaltado de cadena causal si hay nodo seleccionado
+  const chain = selectedMapNode ? getCausalChain(selectedMapNode) : null;
+  document.querySelectorAll('.map-node').forEach(el => {
+    const id = el.dataset.nodeId;
+    el.classList.remove('is-selected', 'is-driver', 'is-outcome', 'is-dimmed');
+    if (!chain) return;
+
+    if (id === selectedMapNode) {
+      el.classList.add('is-selected');
+    } else if (chain.drivers.has(id)) {
+      el.classList.add('is-driver');
+    } else if (chain.outcomes.has(id)) {
+      el.classList.add('is-outcome');
+    } else {
+      el.classList.add('is-dimmed');
+    }
+  });
+
+  // Mostrar detalle causal del nodo seleccionado
+  const detailBox = document.getElementById('selectedNodeDetail');
+  if (detailBox) {
+    if (!selectedMapNode) {
+      detailBox.classList.add('hidden');
+    } else {
+      const ind = getIndicatorById(selectedMapNode);
+      const pct = cumplimiento(ind);
+      const sem = getSemaphore(pct, ind);
+      const driversList = Array.from(chain.drivers);
+      const outcomesList = Array.from(chain.outcomes);
+
+      detailBox.classList.remove('hidden');
+      detailBox.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded bg-[#162266] text-white">${ind.id} · ${ind.tituloCorto}</span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${sem.badgeClass}">${pct.toFixed(1)}% · ${sem.label}</span>
+              <span class="text-xs text-slate-500">Responsable: <strong class="text-slate-800">${ind.responsable}</strong></span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-800 font-semibold mt-1.5">${ind.objetivo}</p>
+            <div class="mt-2 flex flex-wrap gap-4 text-xs">
+              <span><strong class="text-[#15803D]">Inductores previos (Causa):</strong> ${driversList.length ? driversList.join(' → ') : 'Base primaria del mapa'}</span>
+              <span><strong class="text-[#D81E1E]">Impacto generado (Efecto):</strong> ${outcomesList.length ? outcomesList.join(' → ') : 'Resultado financiero final'}</span>
+            </div>
+          </div>
+          <button type="button" onclick="openIndicatorModal('${ind.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#162266] hover:bg-[#1c2b78] transition shrink-0">
+            Ver Ficha Técnica
+          </button>
+        </div>
+      `;
+    }
+  }
+
+  // Resaltar tarjeta de hipótesis correspondiente
+  ['hypCard1', 'hypCard2', 'hypCard3'].forEach(id => {
+    const card = document.getElementById(id);
+    if (card) card.classList.remove('ring-2', 'ring-[#162266]', 'bg-white');
+  });
+  if (selectedMapNode) {
+    const prefix = selectedMapNode[0];
+    const targetHyp = prefix === 'A' ? 'hypCard1' : (prefix === 'P' ? 'hypCard2' : 'hypCard3');
+    const card = document.getElementById(targetHyp);
+    if (card) card.classList.add('ring-2', 'ring-[#162266]', 'bg-white');
+  }
+
+  requestAnimationFrame(drawStrategicMapArrows);
+}
+
+/**
+ * Dibuja dinámicamente las flechas SVG entre los nodos del Mapa Estratégico.
+ */
+function drawStrategicMapArrows() {
+  const wrapper = document.getElementById('strategicMapWrapper');
+  const svg = document.getElementById('mapConnectorsSvg');
+  if (!wrapper || !svg) return;
+
+  const wrapRect = wrapper.getBoundingClientRect();
+  if (wrapRect.width === 0 || wrapRect.height === 0) return;
+
+  svg.setAttribute('viewBox', `0 0 ${wrapRect.width} ${wrapRect.height}`);
+
+  const chain = selectedMapNode ? getCausalChain(selectedMapNode) : null;
+  const activeSet = chain ? new Set([selectedMapNode, ...chain.drivers, ...chain.outcomes]) : null;
+
+  let defs = `
+    <defs>
+      <marker id="arrowDefault" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+        <path d="M0,1 L7,4 L0,7 Z" fill="#94a3b8" />
+      </marker>
+      <marker id="arrowActive" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto">
+        <path d="M0,1 L8,4.5 L0,8 Z" fill="#D81E1E" />
+      </marker>
+    </defs>
+  `;
+
+  const paths = CAUSAL_EDGES.map(([fromId, toId]) => {
+    const fromEl = wrapper.querySelector(`.map-node[data-node-id="${fromId}"]`);
+    const toEl = wrapper.querySelector(`.map-node[data-node-id="${toId}"]`);
+    if (!fromEl || !toEl) return '';
+
+    const r1 = fromEl.getBoundingClientRect();
+    const r2 = toEl.getBoundingClientRect();
+
+    const sameRow = Math.abs(r1.top - r2.top) < 25;
+    let x1, y1, x2, y2, d;
+
+    if (sameRow) {
+      const goingRight = r2.left > r1.left;
+      x1 = (goingRight ? r1.right : r1.left) - wrapRect.left;
+      y1 = r1.top + r1.height / 2 - wrapRect.top;
+      x2 = (goingRight ? r2.left - 3 : r2.right + 3) - wrapRect.left;
+      y2 = r2.top + r2.height / 2 - wrapRect.top;
+      d = `M ${x1} ${y1} L ${x2} ${y2}`;
+    } else {
+      x1 = r1.left + r1.width / 2 - wrapRect.left;
+      y1 = r1.top - wrapRect.top;
+      x2 = r2.left + r2.width / 2 - wrapRect.left;
+      y2 = r2.bottom + 3 - wrapRect.top;
+      const midY = (y1 + y2) / 2;
+      d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+    }
+
+    const isHighlighted = activeSet && activeSet.has(fromId) && activeSet.has(toId);
+    const isDimmed = activeSet && !isHighlighted;
+
+    const stroke = isHighlighted ? '#D81E1E' : '#94a3b8';
+    const strokeWidth = isHighlighted ? '2.6' : '1.5';
+    const opacity = isDimmed ? '0.18' : (isHighlighted ? '0.95' : '0.55');
+    const marker = isHighlighted ? 'url(#arrowActive)' : 'url(#arrowDefault)';
+
+    return `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-opacity="${opacity}" marker-end="${marker}" />`;
+  }).join('');
+
+  svg.innerHTML = defs + paths;
+}
+
+/* =====================================================================
+   12. PESTAÑA 5: MATRIZ DE TRAZABILIDAD + SECUENCIA METODOLÓGICA 8 PASOS
+   ===================================================================== */
+
+const EIGHT_STEPS = [
+  {
+    num: 1,
+    titulo: 'Objetivo a Largo Plazo y Estrategia General',
+    teoria: 'Partir de la planeación estratégica previa para identificar el gran objetivo empresarial y la estrategia central para alcanzarlo.',
+    aplicacion: 'Objetivo General: Aumentar la participación en el mercado de alimentos y bebidas saludables para lograr mayores ingresos y rentabilidad sostenible. Estrategia: Penetración y expansión de mercado mediante fortalecimiento de marca, calidad operacional y distribución.'
+  },
+  {
+    num: 2,
+    titulo: 'Orden Jerárquico de Perspectivas',
+    teoria: 'En organizaciones con fines de lucro, la perspectiva Financiera corona el mapa y Aprendizaje y Crecimiento va en la base. En entidades sin fines de lucro, la Misión y Beneficiarios van arriba.',
+    aplicacion: 'Productos Unión opera como empresa productiva sostenible: (1) Financiera [Cima / Resultado] → (2) Clientes [Resultado] → (3) Procesos Internos [Causa] → (4) Aprendizaje y Crecimiento [Base / Causa].'
+  },
+  {
+    num: 3,
+    titulo: 'Formulación de Objetivos Estratégicos',
+    teoria: 'Descomponer la estrategia en objetivos concretos clasificados por perspectiva. Regla de redacción: iniciar con un verbo en infinitivo + QUÉ se va a lograr + PARA QUÉ se hace.',
+    aplicacion: 'Se formularon 10 objetivos estratégicos codificados (F1–F2, C1–C3, P1–P2, A1–A3), todos redactados bajo la estructura estricta Verbo infinitivo + QUÉ + PARA QUÉ.'
+  },
+  {
+    num: 4,
+    titulo: 'Mapa Estratégico y Relaciones Causa-Efecto',
+    teoria: 'Conectar los objetivos mediante flechas de causalidad desde las perspectivas de causa (Aprendizaje y Procesos) hacia las de resultado (Clientes y Financiera). Se valida con: «SI [hacemos X], ENTONCES [se induce Y]».',
+    aplicacion: 'Tres niveles de validación lógica (H1, H2, H3): Incentivos (A1) y Capacitación (A3) impulsan Clima (A2), OTIF (P1) e Innovación (P2), elevando Satisfacción (C2), Fidelización (C1) y Marca (C3), lo que impulsa Ventas (F2) y ROI (F1).'
+  },
+  {
+    num: 5,
+    titulo: 'Indicadores de Desempeño',
+    teoria: 'Definir métricas cuantitativas o cualitativas que verifiquen los cambios generados frente a lo planeado (ej. ROI = [Utilidad de gestión / Total activos] × 100%).',
+    aplicacion: '10 indicadores balanceados: ROI (%), Crecimiento en ventas (%), Retención (%), Satisfacción (0–100 pts), Valor de marca (Base X → +20%), OTIF (%), Nuevos productos/mejoras, % Incentivos, Clima laboral (%) y Capacitaciones/año.'
+  },
+  {
+    num: 6,
+    titulo: 'Situación Actual, Brechas y Metas',
+    teoria: 'Medir el valor actual ("Hoy") para calcular la brecha respecto al nivel esperado a futuro ("Meta" de largo plazo, apoyada por hitos intermedios).',
+    aplicacion: 'Ejemplo: OTIF Hoy 82% vs Meta 95% (brecha -13%); ROI Hoy 6% vs Meta 10% (brecha -4%); Incentivos Hoy 40% vs Meta 100% (brecha -60%). Calculados dinámicamente en la Matriz.'
+  },
+  {
+    num: 7,
+    titulo: 'Iniciativas Estratégicas y Líneas Estratégicas',
+    teoria: 'Proponer proyectos clave de alto impacto para cerrar brechas, concentrando iniciativas en Procesos Internos y Aprendizaje/Crecimiento para generar efecto cascada.',
+    aplicacion: '10 iniciativas estratégicas desplegadas (ISO 9001 / HACCP, reformulación saludable, bonos por productividad, CRM post-entrega, campaña nutricional) gestionables en la Pestaña 3.'
+  },
+  {
+    num: 8,
+    titulo: 'Trazabilidad y Matriz de Control',
+    teoria: 'Completar el tablero con frecuencia de revisión, fórmula de cálculo, fuente de datos (ERP, CRM, estudios), responsable e iniciativa vinculada.',
+    aplicacion: 'Consolidada en la Matriz Completa de 11 columnas con exportación CSV y auditoría en tiempo real bajo horario oficial de Lima, Perú.'
+  }
+];
+
+function initMatrizView() {
+  document.getElementById('matrixSearchInput')?.addEventListener('input', renderMatriz);
+  document.getElementById('matrixPerspFilter')?.addEventListener('change', renderMatriz);
+  document.getElementById('btnExportCsv')?.addEventListener('click', exportMatrizCsv);
+
+  renderMatriz();
+  renderEightSteps();
+}
+
+function formatGapBadge(ind) {
+  const diff = Math.round((ind.actual - ind.meta) * 10) / 10;
+  const pct = cumplimiento(ind);
+  const sem = getSemaphore(pct, ind);
+  const unitStr = ind.unidad === '%' ? '%' : (ind.unidad ? ` ${ind.unidad}` : '');
+
+  if (ind.isBaseX && ind.actual === 0) {
+    return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-sky-50 text-[#0284C7] ring-1 ring-sky-200">+20% por lograr</span>`;
+  }
+  if (Math.abs(diff) < 0.001) {
+    return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-[#f0fdf4] text-[#15803D]">0 (En meta)</span>`;
+  }
+  if (diff > 0) {
+    return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-[#f0fdf4] text-[#15803D]">+${formatNumberClean(diff)}${unitStr}</span>`;
+  }
+  return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold ${sem.badgeClass}">${formatNumberClean(diff)}${unitStr}</span>`;
+}
+
+function renderMatriz() {
+  const tbody = document.getElementById('matrizBody');
+  if (!tbody) return;
+
+  const query = (document.getElementById('matrixSearchInput')?.value || '').trim().toLowerCase();
+  const perspFilter = document.getElementById('matrixPerspFilter')?.value || 'all';
+
+  const filtered = state.data
+    .filter(p => perspFilter === 'all' || p.id === perspFilter)
+    .flatMap(p => p.indicadores.map(ind => ({ p, ind })))
+    .filter(({ p, ind }) => {
+      if (!query) return true;
+      const haystack = `${p.nombre} ${ind.id} ${ind.objetivo} ${ind.nombre} ${ind.responsable} ${ind.iniciativa} ${ind.fuente}`.toLowerCase();
+      return haystack.includes(query);
+    });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-8 text-center text-xs text-slate-500">No se encontraron indicadores que coincidan con el filtro aplicado.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(({ p, ind }) => `
+    <tr class="hover:bg-[#F8FAFC] transition align-top">
+      <td class="px-3.5 py-3.5 whitespace-nowrap">
+        <span class="inline-flex items-center text-xs font-extrabold px-2.5 py-1 rounded-md text-white" style="background-color:${p.color}">
+          ${p.corto}
+        </span>
+      </td>
+      <td class="px-3.5 py-3.5 min-w-[250px]">
+        <span class="font-extrabold text-[#162266]">${ind.id}. ${ind.tituloCorto}:</span>
+        <span class="text-slate-700 text-xs leading-relaxed block mt-0.5">${ind.objetivo}</span>
+      </td>
+      <td class="px-3.5 py-3.5 font-bold text-slate-900 min-w-[185px]">${ind.nombre}</td>
+      <td class="px-3.5 py-3.5 text-right font-extrabold text-[#162266] whitespace-nowrap">${formatActualDisplay(ind)}</td>
+      <td class="px-3.5 py-3.5 text-right font-bold text-slate-600 whitespace-nowrap">${formatMetaDisplay(ind)}</td>
+      <td class="px-3.5 py-3.5 text-right whitespace-nowrap">${formatGapBadge(ind)}</td>
+      <td class="px-3.5 py-3.5 whitespace-nowrap">
+        <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${ind.frecuencia}</span>
+      </td>
+      <td class="px-3.5 py-3.5 text-xs text-slate-600 min-w-[210px]">${ind.formula}</td>
+      <td class="px-3.5 py-3.5 text-xs font-medium text-slate-700 whitespace-nowrap">${ind.fuente}</td>
+      <td class="px-3.5 py-3.5 text-xs font-bold text-slate-800 whitespace-nowrap">${ind.responsable}</td>
+      <td class="px-3.5 py-3.5 text-xs text-slate-600 min-w-[230px]">${ind.iniciativa}</td>
+    </tr>
+  `).join('');
+}
+
+function renderEightSteps() {
+  const tabsEl = document.getElementById('stepsTabs');
+  const panelEl = document.getElementById('stepDetailPanel');
+  if (!tabsEl || !panelEl) return;
+
+  tabsEl.innerHTML = EIGHT_STEPS.map((st, idx) => {
+    const active = idx === selectedStepIdx;
+    return `
+      <button type="button" data-step-idx="${idx}" class="step-selector-btn px-3 py-2.5 rounded-xl text-left transition border ${
+        active
+          ? 'bg-[#162266] text-white border-[#162266] shadow-xs'
+          : 'bg-white text-slate-700 border-slate-200 hover:border-[#162266]/40'
+      }">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider block ${active ? 'text-amber-300' : 'text-[#D81E1E]'}">Paso ${st.num}</span>
+        <span class="text-xs font-bold line-clamp-1 mt-0.5">${st.titulo}</span>
+      </button>
+    `;
+  }).join('');
+
+  const current = EIGHT_STEPS[selectedStepIdx];
+  panelEl.innerHTML = `
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="bg-white rounded-xl p-4 border border-slate-200/80">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#162266]">Paso ${current.num} · Fundamento Metodológico</span>
+        <h4 class="font-extrabold text-base text-slate-900 mt-1">${current.titulo}</h4>
+        <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">${current.teoria}</p>
+      </div>
+      <div class="bg-gradient-to-br from-[#eef2ff] to-white rounded-xl p-4 border border-[#c7d2fe]">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#D81E1E]">Aplicación Práctica · Productos Unión</span>
+        <p class="text-xs sm:text-sm text-slate-800 font-medium mt-2 leading-relaxed">${current.aplicacion}</p>
+      </div>
+    </div>
+  `;
+
+  tabsEl.querySelectorAll('.step-selector-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedStepIdx = parseInt(btn.dataset.stepIdx, 10);
+      renderEightSteps();
+    });
+  });
+}
+
+function exportMatrizCsv() {
+  const headers = ['Perspectiva', 'Codigo', 'Objetivo', 'Indicador', 'Hoy', 'Meta', 'Cumplimiento (%)', 'Frecuencia', 'Formula', 'Fuente', 'Responsable', 'Iniciativa'];
+  const rows = state.data.flatMap(p =>
+    p.indicadores.map(ind => [
+      p.nombre,
+      ind.id,
+      ind.objetivo,
+      ind.nombre,
+      formatActualDisplay(ind),
+      formatMetaDisplay(ind),
+      `${cumplimiento(ind).toFixed(1)}%`,
+      ind.frecuencia,
+      ind.formula,
+      ind.fuente,
+      ind.responsable,
+      ind.iniciativa
+    ])
+  );
+
+  const csvContent = '\uFEFF' + [headers, ...rows]
+    .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+    .join('\n');
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `CMI_Productos_Union_${getPeruDateTimeParts().fechaCorta.replace(/\//g, '-')}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+  showToast('Matriz de Trazabilidad exportada en formato CSV', 'success');
+}
+
+/* =====================================================================
+   13. MODAL DE FICHA TÉCNICA DEL INDICADOR
+   ===================================================================== */
+function openIndicatorModal(indId) {
+  const modal = document.getElementById('indicatorModal');
+  const header = document.getElementById('modalHeader');
+  const perspBadge = document.getElementById('modalPerspBadge');
+  const title = document.getElementById('modalTitle');
+  const body = document.getElementById('modalBody');
+  if (!modal || !body) return;
+
+  let foundP = null;
+  let foundInd = null;
+  for (const p of state.data) {
+    const ind = p.indicadores.find(i => i.id === indId);
+    if (ind) {
+      foundP = p;
+      foundInd = ind;
+      break;
+    }
+  }
+  if (!foundP || !foundInd) return;
+
+  const pct = cumplimiento(foundInd);
+  const sem = getSemaphore(pct, foundInd);
+
+  header.style.backgroundColor = foundP.color;
+  perspBadge.textContent = `Perspectiva ${foundP.nombre} · ${foundInd.frecuencia}`;
+  title.textContent = `${foundInd.id} — ${foundInd.nombre}`;
+
+  body.innerHTML = `
+    <div class="grid grid-cols-3 gap-3 text-center">
+      <div class="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200">
+        <span class="text-[10px] font-bold uppercase text-slate-400 block">Estado Hoy</span>
+        <strong class="text-lg font-extrabold text-[#162266]">${formatActualDisplay(foundInd)}</strong>
+      </div>
+      <div class="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200">
+        <span class="text-[10px] font-bold uppercase text-slate-400 block">Meta Planificada</span>
+        <strong class="text-lg font-extrabold text-slate-800">${formatMetaDisplay(foundInd)}</strong>
+      </div>
+      <div class="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200">
+        <span class="text-[10px] font-bold uppercase text-slate-400 block">Cumplimiento</span>
+        <strong class="text-lg font-extrabold" style="color:${sem.hex}">${pct.toFixed(1)}%</strong>
+      </div>
+    </div>
+
+    <div class="space-y-2.5 text-xs sm:text-sm">
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+        <strong class="text-[#162266] block text-xs uppercase tracking-wider">Objetivo Estratégico (Verbo + QUÉ + PARA QUÉ)</strong>
+        <p class="text-slate-700 mt-1">${foundInd.objetivo}</p>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-2.5">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+          <strong class="text-slate-500 block text-[11px] uppercase">Fórmula / Criterio</strong>
+          <p class="text-slate-800 font-semibold mt-0.5 text-xs">${foundInd.formula}</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+          <strong class="text-slate-500 block text-[11px] uppercase">Fuente y Responsable</strong>
+          <p class="text-slate-800 font-semibold mt-0.5 text-xs">${foundInd.fuente} · ${foundInd.responsable}</p>
+        </div>
+      </div>
+      <div class="p-3 rounded-xl bg-[#eef2ff]/60 border border-[#c7d2fe]">
+        <strong class="text-[#162266] block text-xs uppercase tracking-wider">Iniciativa Estratégica Vinculada</strong>
+        <p class="text-slate-800 font-semibold mt-1 text-xs">${foundInd.iniciativa}</p>
+      </div>
+    </div>
+  `;
+
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeIndicatorModal() {
+  const modal = document.getElementById('indicatorModal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+/* =====================================================================
+   14. NAVEGACIÓN POR PESTAÑAS E INICIALIZACIÓN GENERAL
+   ===================================================================== */
+function switchTab(tabName) {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.setAttribute('aria-selected', btn.dataset.tab === tabName ? 'true' : 'false');
+  });
+
+  document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+  const target = document.getElementById(`view-${tabName}`);
+  if (target) target.classList.remove('hidden');
+
+  if (tabName === 'dashboard') {
+    renderKpiRow();
+    renderPerspectiveCards();
+    updateChartsLive();
+    renderIndicatorTable();
+  } else if (tabName === 'mapa') {
+    updateStrategicMapLive();
+    setTimeout(drawStrategicMapArrows, 40);
+  } else if (tabName === 'procesos') {
+    renderInitiativesGrid();
+    updateProcessesProgress();
+  } else if (tabName === 'matriz') {
+    renderMatriz();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // 1. Iniciar reloj oficial del Perú (America/Lima)
+  startPeruLiveClock();
+  const syncEl = document.getElementById('lastSyncPet');
+  if (syncEl) syncEl.textContent = state.lastSyncPet;
+
+  // 2. Renderizar todas las vistas iniciales
+  renderKpiRow();
+  renderPerspectiveCards();
+  initCharts();
+  renderIndicatorTable();
+  initSimulator();
+
+  initRoleSelect();
+  renderForms();
+  renderAuditLog();
+  initLivePulse();
+
+  initProcessesView();
+  initStrategicMap();
+  initMatrizView();
+
+  // 3. Navegación por pestañas
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById('btnGoDashboard')?.addEventListener('click', () => switchTab('dashboard'));
+
+  document.getElementById('btnOpenGoalBanner')?.addEventListener('click', () => {
+    switchTab('dashboard');
+    document.getElementById('strategicBanner')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  // 4. Botón Restablecer valores oficiales
+  document.getElementById('btnReset')?.addEventListener('click', () => {
+    state.data = deepClone(DEFAULT_DATA);
+    syncSimulatorWithCurrent();
+    addAuditEntry({
+      area: 'Sistema CMI Productos Unión',
+      indicadorId: 'RESET',
+      indicadorNombre: 'Restablecimiento a Línea Base Oficial del Caso',
+      prevText: 'Valores modificados',
+      nextText: 'Valores oficiales',
+      deltaText: 'Línea base',
+      source: 'Restablecimiento'
+    });
+    refreshAllViews();
+    renderInitiativesGrid();
+    showToast('Valores oficiales de Productos Unión restablecidos', 'info');
+  });
+
+  // 5. Exportar JSON de estado completo
+  document.getElementById('btnExportJson')?.addEventListener('click', () => {
+    const payload = {
+      organizacion: 'Productos Unión — Saludables por naturaleza',
+      zonaHoraria: 'America/Lima (PET · UTC-5)',
+      exportadoEn: getPeruDateTimeParts().stampCorto,
+      cumplimientoGlobalPct: Number(globalCompliance().toFixed(2)),
+      perspectivas: state.data,
+      bitacoraAuditoria: state.auditLog
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `CMI_Productos_Union_${getPeruDateTimeParts().fechaCorta.replace(/\//g, '-')}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Snapshot JSON del CMI exportado correctamente', 'success');
+  });
+
+  // 6. Limpiar bitácora
+  document.getElementById('btnClearLog')?.addEventListener('click', () => {
+    state.auditLog = [];
+    saveState(false);
+    renderAuditLog();
+    showToast('Bitácora de auditoría limpiada', 'info');
+  });
+
+  // 7. Eventos del Modal de Ficha Técnica
+  document.getElementById('btnCloseModal')?.addEventListener('click', closeIndicatorModal);
+  document.getElementById('indicatorModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'indicatorModal') closeIndicatorModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeIndicatorModal();
+  });
+});
+</script>
+</body>
+</html>
