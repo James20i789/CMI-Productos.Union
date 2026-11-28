@@ -2,6 +2,8 @@
 
 Tablero interactivo para dar seguimiento a la estrategia de Productos Unión con el enfoque de Cuadro de Mando Integral (CMI). El caso plantea aumentar la participación en el mercado de alimentos y bebidas saludables para elevar los ingresos y sostener la rentabilidad.
 
+[Ver el manual del CMI (PDF)](docs/proceso-integral-cmi-productos-union.pdf) · [Descargar PDF](docs/proceso-integral-cmi-productos-union.pdf?raw=true)
+
 El tablero vincula **10 objetivos estratégicos con 10 indicadores e iniciativas**. Los organiza en cuatro perspectivas. La lectura del mapa va de Aprendizaje y Crecimiento a Procesos Internos, Clientes y Financiera.
 
 | Perspectiva | Indicadores |
@@ -41,4 +43,4 @@ La aplicación funciona en el navegador y prescinde de instalación, compilació
 
 ## Manual del CMI
 
-El manual describe el ciclo operativo de seis etapas, los ocho pasos de diseño, las reglas de medición, los macroprocesos, las hipótesis del mapa estratégico y la matriz de indicadores. [Proceso Integral del Cuadro de Mando Integral (CMI) — Productos Unión (PDF)](docs/proceso-integral-cmi-productos-union.pdf)
+El manual describe el ciclo operativo de seis etapas, los ocho pasos de diseño, las reglas de medición, los macroprocesos, las hipótesis del mapa estratégico y la matriz de indicadores.
