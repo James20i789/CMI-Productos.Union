@@ -45,12 +45,20 @@ La aplicación funciona en el navegador y prescinde de instalación, compilació
 
 El manual describe el ciclo operativo de seis etapas, los ocho pasos de diseño, las reglas de medición, los macroprocesos, las hipótesis del mapa estratégico y la matriz de indicadores.
 
-## Hecho por
+## Autor
 
-**James Rios** · [@James20i789 en GitHub](https://github.com/James20i789)
+<table>
+  <tr>
+    <td align="center" valign="middle" width="120">
+      <a href="https://github.com/James20i789"><img src="https://avatars.githubusercontent.com/u/197356014?v=4" width="92" height="92" alt="Avatar de James Rios"></a>
+    </td>
+    <td valign="middle">
+      <strong><code>@author JamesRios</code></strong><br>
+      Programador en desarrollo y autor de este proyecto <strong> CMI-ProductosUnión | DASHBOARD</strong>.
+      <br><br>
+      <a href="https://github.com/James20i789">@James20i789</a> · <a href="https://www.instagram.com/jamechouu.rs__/">Instagram</a> · <a href="https://web.facebook.com/james.alfredo.3979489/">Facebook</a>
+    </td>
+  </tr>
+</table>
 
-Programador en desarrollo
-
-<a href="https://github.com/James20i789"><img src="https://avatars.githubusercontent.com/u/197356014?v=4" width="64" height="64" alt="Avatar de James Rios"></a>
-
-© 2026 James Rios · Desarrollo del tablero CMI
+<sub>© 2026 James Rios</sub>
